@@ -132,7 +132,7 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Database Schema & Triggers | 0/3 | Not started | - |
-| 2. Expo Shell, Design System & Auth | 0/3 | Not started | - |
+| 2. Expo Shell, Design System & Auth | 0/3 | Planned    |  |
 | 3. Admin Portal (CRUD) | 0/3 | Not started | - |
 | 4. Secretary Portal | 0/2 | Not started | - |
 | 5. Teacher Portal | 0/2 | Not started | - |
