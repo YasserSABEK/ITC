@@ -10,9 +10,9 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 
 ## Phases
 
-- [ ] **Phase 1: Database Schema & Triggers** — PostgreSQL tables, triggers, RPCs, RLS policies, and seed data on Supabase.
-- [ ] **Phase 2: Expo Shell, Design System & Auth** — Bootstrap Expo project, shared component library, Cairo/RTL, bottom navigation, PIN login.
-- [ ] **Phase 3: Admin Portal (CRUD)** — Create rooms, subjects, teachers, classes, build weekly timetable, teacher payout management.
+- [x] **Phase 1: Database Schema & Triggers** — PostgreSQL tables, triggers, RPCs, RLS policies, and seed data on Supabase.
+- [x] **Phase 2: Expo Shell, Design System & Auth** — Bootstrap Expo project, shared component library, Cairo/RTL, bottom navigation, PIN login.
+- [x] **Phase 3: Admin Portal (CRUD)** — Create rooms, subjects, teachers, classes, build weekly timetable, teacher payout management.
 - [ ] **Phase 4: Secretary Portal** — Student registration, enrollment, cash payments, daily ledger, WhatsApp receipts.
 - [ ] **Phase 5: Teacher Portal** — Class list, weekly timetable, attendance matrix (S1–S8), undo action.
 - [ ] **Phase 6: Student Portal** — Session credit dashboard, weekly timetable, payment history.
@@ -35,25 +35,25 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
   6. RLS policies enforce role-based access (teacher → own classes, student → own data, secretary → all students, admin → everything).
   7. Seed data includes: 1 superadmin, 1 secretary, 2 teachers, 4 students, 3 subjects, 6 rooms, 4 classes, timetable slots, and 2 active subscriptions.
 **Plans**: 3 plans
-- [ ] 01-01: Create table definitions, extensions, indexes, and foreign keys.
-- [ ] 01-02: Create trigger functions, attendance insert/delete triggers, and auth RPCs.
-- [ ] 01-03: Create RLS policies and seed data script.
+- [x] 01-01: Create table definitions, extensions, indexes, and foreign keys.
+- [x] 01-02: Create trigger functions, attendance insert/delete triggers, and auth RPCs.
+- [x] 01-03: Create RLS policies and seed data script.
 
 ### Phase 2: Expo Shell, Design System & Auth
-**Goal**: Bootstrap the Expo project with all shared infrastructure — NativeWind styling, Cairo font loading, RTL configuration, reusable component library, tab-based navigation shell, and the PIN login screen with role-based routing.
-**Depends on**: Phase 1 (login RPC must exist)
+**Goal**: Bootstrap the Expo project with shared shell infrastructure — NativeWind styling, Cairo font loading, native RTL configuration in app.json, Expo Router tab layouts, and a robust PIN login screen with a centralized logout hook.
+**Depends on**: Phase 1
 **Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, COMP-01, COMP-02, COMP-03
 **Success Criteria**:
-  1. `npx create-expo-app` project runs on Android emulator with NativeWind v4, Cairo font, and RTL enabled.
-  2. Expo Router file-based navigation is configured with tab layouts for each role.
-  3. Shared components exist: GlassCard, StatusBadge, BottomSheet, SearchBar, ProgressRing, EmptyState, ErrorBanner, LoadingSkeleton.
-  4. PIN login screen authenticates against Supabase `login_user_with_pin` RPC.
-  5. Session persists in SecureStore; app auto-routes to correct portal on relaunch.
-  6. Logout clears SecureStore and returns to login.
+  1. `npx create-expo-app` project runs on Android/iOS simulator with NativeWind v4, Cairo font, and native RTL enabled via app.json.
+  2. Expo Router file-based navigation is configured with tab layouts for each role using built-in `<Tabs>`.
+  3. Shared shell components exist: Custom BottomSheet, Global Error Boundary, and Offline Network Banner. Other components are deferred to their portal screens.
+  4. PIN login screen authenticates against Supabase Auth using phone-to-email mapping (`{phone}@itc.local` + 6-digit PIN).
+  5. Session persists in SecureStore; app auto-routes to correct portal on relaunch without flicker.
+  6. Centralized `useLogout()` hook clears SecureStore and returns to login.
 **Plans**: 3 plans
-- [ ] 02-01: Bootstrap Expo project with NativeWind v4, Cairo font, RTL config, and Expo Router navigation shell.
-- [ ] 02-02: Build shared component library (GlassCard, StatusBadge, BottomSheet, SearchBar, ProgressRing, EmptyState, ErrorBanner, LoadingSkeleton, BottomNav).
-- [ ] 02-03: Implement PIN login screen, Supabase auth integration, SecureStore session, role-based routing, and logout.
+- [x] 02-01: Bootstrap Expo project with NativeWind v4, native RTL in app.json, Cairo font, and Expo Router navigation tab shells.
+- [x] 02-02: Build visual PIN Login screen with custom keypad, and global shell elements (error boundary, offline banner, custom bottom sheet).
+- [x] 02-03: Implement useAuthSession hook, centralized useLogout hook, and Supabase client integration.
 
 ### Phase 3: Admin Portal (CRUD)
 **Goal**: Give the admin full control to set up the school — create rooms, subjects, manage teacher/secretary accounts, build classes, and construct the weekly timetable grid. Also implement the teacher payout Yellow Highlighter feature.
@@ -131,9 +131,9 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Database Schema & Triggers | 0/3 | Not started | - |
-| 2. Expo Shell, Design System & Auth | 0/3 | Planned    |  |
-| 3. Admin Portal (CRUD) | 0/3 | Not started | - |
+| 1. Database Schema & Triggers | 3/3 | Complete | 2026-05-23 |
+| 2. Expo Shell, Design System & Auth | 3/3 | Complete | 2026-05-23 |
+| 3. Admin Portal (CRUD) | 4/4 | Complete | 2026-05-23 |
 | 4. Secretary Portal | 0/2 | Not started | - |
 | 5. Teacher Portal | 0/2 | Not started | - |
 | 6. Student Portal | 0/1 | Not started | - |
