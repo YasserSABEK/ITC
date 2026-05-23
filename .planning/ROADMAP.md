@@ -2,94 +2,128 @@
 
 ## Overview
 
-The roadmap describes the transition from a Next.js web application to a fully production-ready, native mobile experience using React Native / Expo. The development is structured in 6 progressive phases, starting with database rebuilding, moving through the role portals (Secretary, Teacher, Student, Admin), and finalizing with full validation.
+Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers, attendance sheets, and timetable boards. Built on Supabase with custom PIN authentication, automated session tracking, and teacher payout management.
+
+**Architecture:** Database-first → Shell & Components → CRUD Portal (Admin) → Operational Portals (Secretary, Teacher, Student) → Polish & Ship.
+
+**Critical insight:** Admin must create the base data (rooms, subjects, teachers, classes, timetable) BEFORE the Secretary or Teacher portals can function. This is why Admin comes as Phase 3, not Phase 6.
 
 ## Phases
 
-- [ ] **Phase 1: Backend & DB Schema (Supabase)** - Rebuild tables and PostgreSQL triggers for attendance logging and payouts.
-- [ ] **Phase 2: Expo Initialization & Auth Shell** - Initialize Expo app, configure NativeWind/Tailwind, and implement PIN-code local authentication.
-- [ ] **Phase 3: Secretary Portal** - Implement student registration, payment processing, and cashier daily box.
-- [ ] **Phase 4: Teacher Portal** - Implement class assignments, timetables, roster check-in, and undo action.
-- [ ] **Phase 5: Student Portal** - Implement personalized timetable viewing and remaining sessions alert card.
-- [ ] **Phase 6: Admin Portal** - Implement dashboard metrics, master weekly timetable matrix, and yellow-marker teacher payouts.
+- [ ] **Phase 1: Database Schema & Triggers** — PostgreSQL tables, triggers, RPCs, RLS policies, and seed data on Supabase.
+- [ ] **Phase 2: Expo Shell, Design System & Auth** — Bootstrap Expo project, shared component library, Cairo/RTL, bottom navigation, PIN login.
+- [ ] **Phase 3: Admin Portal (CRUD)** — Create rooms, subjects, teachers, classes, build weekly timetable, teacher payout management.
+- [ ] **Phase 4: Secretary Portal** — Student registration, enrollment, cash payments, daily ledger, WhatsApp receipts.
+- [ ] **Phase 5: Teacher Portal** — Class list, weekly timetable, attendance matrix (S1–S8), undo action.
+- [ ] **Phase 6: Student Portal** — Session credit dashboard, weekly timetable, payment history.
+- [ ] **Phase 7: Polish, Testing & Distribution** — Error/empty/loading states, end-to-end testing, EAS Build, APK distribution.
 
 ---
 
 ## Phase Details
 
-### Phase 1: Backend & DB Schema (Supabase)
-**Goal**: Recreate a clean database structure in Supabase including the automated attendance decrementing trigger and teacher payout generation.
+### Phase 1: Database Schema & Triggers
+**Goal**: Build the complete PostgreSQL backend on a fresh Supabase project — every table, trigger, RPC, RLS policy, and seed record needed for the app to function.
 **Depends on**: Nothing (first phase)
-**Requirements**: BACK-01, BACK-02, BACK-03, BACK-04
+**Requirements**: BACK-01, BACK-02, BACK-03, BACK-04, BACK-05, BACK-06, BACK-07, BACK-08
 **Success Criteria**:
-  1. The schema tables (`users`, `classes`, `student_subscriptions`, `attendance_logs`, `teacher_payouts`, `rooms`, `student_enrollments`) exist in Supabase.
-  2. Inserting an attendance record automatically reduces `sessions_remaining` on the oldest active subscription.
-  3. Deleting an attendance record restores the remaining session count and removes the unpaid payout.
-  4. The admin user creation RPC bypasses auth state resets.
+  1. Tables exist: `users`, `subjects`, `classes`, `rooms`, `timetable_slots`, `student_classes`, `student_subscriptions`, `attendance_logs`, `teacher_payouts`, `payments`.
+  2. INSERT on `attendance_logs` decrements `sessions_remaining` on the oldest active subscription for that student+class, marks `completed` at 0, and creates an unpaid `teacher_payouts` row.
+  3. DELETE on `attendance_logs` increments `sessions_remaining`, reverts completion status, and removes the unpaid payout (raises error if payout is already paid).
+  4. `login_user_with_pin(p_phone, p_pin)` RPC validates credentials using pgcrypto and returns user data.
+  5. `create_user_by_admin(...)` RPC creates users without affecting caller's session.
+  6. RLS policies enforce role-based access (teacher → own classes, student → own data, secretary → all students, admin → everything).
+  7. Seed data includes: 1 superadmin, 1 secretary, 2 teachers, 4 students, 3 subjects, 6 rooms, 4 classes, timetable slots, and 2 active subscriptions.
+**Plans**: 3 plans
+- [ ] 01-01: Create table definitions, extensions, indexes, and foreign keys.
+- [ ] 01-02: Create trigger functions, attendance insert/delete triggers, and auth RPCs.
+- [ ] 01-03: Create RLS policies and seed data script.
+
+### Phase 2: Expo Shell, Design System & Auth
+**Goal**: Bootstrap the Expo project with all shared infrastructure — NativeWind styling, Cairo font loading, RTL configuration, reusable component library, tab-based navigation shell, and the PIN login screen with role-based routing.
+**Depends on**: Phase 1 (login RPC must exist)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, COMP-01, COMP-02, COMP-03
+**Success Criteria**:
+  1. `npx create-expo-app` project runs on Android emulator with NativeWind v4, Cairo font, and RTL enabled.
+  2. Expo Router file-based navigation is configured with tab layouts for each role.
+  3. Shared components exist: GlassCard, StatusBadge, BottomSheet, SearchBar, ProgressRing, EmptyState, ErrorBanner, LoadingSkeleton.
+  4. PIN login screen authenticates against Supabase `login_user_with_pin` RPC.
+  5. Session persists in SecureStore; app auto-routes to correct portal on relaunch.
+  6. Logout clears SecureStore and returns to login.
+**Plans**: 3 plans
+- [ ] 02-01: Bootstrap Expo project with NativeWind v4, Cairo font, RTL config, and Expo Router navigation shell.
+- [ ] 02-02: Build shared component library (GlassCard, StatusBadge, BottomSheet, SearchBar, ProgressRing, EmptyState, ErrorBanner, LoadingSkeleton, BottomNav).
+- [ ] 02-03: Implement PIN login screen, Supabase auth integration, SecureStore session, role-based routing, and logout.
+
+### Phase 3: Admin Portal (CRUD)
+**Goal**: Give the admin full control to set up the school — create rooms, subjects, manage teacher/secretary accounts, build classes, and construct the weekly timetable grid. Also implement the teacher payout Yellow Highlighter feature.
+**Depends on**: Phase 2
+**Requirements**: ADMN-01, ADMN-02, ADMN-03, ADMN-04, ADMN-05, ADMN-06, ADMN-07, ADMN-08
+**Success Criteria**:
+  1. Admin can create/edit/deactivate teacher and secretary accounts via the app.
+  2. Admin can create subjects (English, French, Math) and classes (A1, Decibel 4, grp 3) with teacher + subject assignment.
+  3. Admin can assign classes to rooms and time slots to build the weekly timetable grid.
+  4. Admin views the master timetable as a Rooms × Time Slots matrix.
+  5. Admin views school statistics (student count, teacher count, daily/monthly revenue).
+  6. Admin can mark teacher payouts as "Paid" with the Yellow Highlighter toggle.
+**Plans**: 3 plans
+- [ ] 03-01: Admin user management — list, create, edit, deactivate teacher and secretary accounts.
+- [ ] 03-02: Admin subject, class, and room management — CRUD for subjects, classes (with teacher/subject assignment), and rooms.
+- [ ] 03-03: Admin timetable builder + statistics dashboard + teacher payout management with Yellow Highlighter.
+
+### Phase 4: Secretary Portal
+**Goal**: Build the operational cashier features — search students, register new students, enroll them in classes, record cash payments to start 8-session subscriptions, and view the daily cash ledger.
+**Depends on**: Phase 3 (classes, subjects, rooms must be created by admin first)
+**Requirements**: SECR-01, SECR-02, SECR-03, SECR-04, SECR-05, SECR-06, SECR-07
+**Success Criteria**:
+  1. Secretary can search students by name/phone with instant filtering.
+  2. Secretary can register a new student (name, phone, auto-PIN) and enroll them in classes.
+  3. Secretary can record a cash payment → creates a `payments` ledger entry + a new `student_subscriptions` row with 8 sessions.
+  4. Daily cash ledger shows today's payments with running total.
+  5. Secretary can share a payment receipt via WhatsApp.
+  6. Secretary can view the daily timetable.
+**Plans**: 2 plans
+- [ ] 04-01: Student directory — search, registration, enrollment, and student detail view.
+- [ ] 04-02: Cash payments — subscription creation, daily ledger, WhatsApp receipt sharing, timetable view.
+
+### Phase 5: Teacher Portal
+**Goal**: Give teachers a fast, touch-optimized interface to view their schedule, open class rosters, and mark attendance with instant visual feedback and undo support.
+**Depends on**: Phase 4 (students must be enrolled and have active subscriptions)
+**Requirements**: TEAC-01, TEAC-02, TEAC-03, TEAC-04, TEAC-05, TEAC-06
+**Success Criteria**:
+  1. Teacher sees assigned classes with subject and level.
+  2. Teacher views personal weekly timetable (day, time slot, room).
+  3. Teacher opens class → sees student roster with session progress (5/8) and "Payment Required" badges.
+  4. Tapping Present/Absent triggers attendance INSERT and shows undo toast (5 seconds).
+  5. Undo reverts the database trigger (subscription increment, payout removal).
+**Plans**: 2 plans
+- [ ] 05-01: Teacher class list and weekly timetable view.
+- [ ] 05-02: Attendance matrix (S1–S8 grid), present/absent marking, undo toast, payment status badges.
+
+### Phase 6: Student Portal
+**Goal**: Give students and parents transparent access to their timetable, session credits, and payment history.
+**Depends on**: Phase 4 (student accounts and subscriptions must exist)
+**Requirements**: STUD-01, STUD-02, STUD-03, STUD-04
+**Success Criteria**:
+  1. Student sees personalized weekly timetable.
+  2. Visual progress ring shows sessions completed (e.g., 5/8) with remaining count.
+  3. Warning banner appears when remaining sessions ≤ 1.
+  4. Payment history lists past payments with date, amount, and class/subject.
 **Plans**: 1 plan
-- [ ] 01-01: Write database schema and deploy migration scripts to Supabase.
+- [ ] 06-01: Student dashboard — progress ring, weekly timetable, payment history, warning banner.
 
-### Phase 2: Expo Initialization & Auth Shell
-**Goal**: Bootstrap the React Native / Expo project, install NativeWind, and build the login flow with roles.
-**Depends on**: Phase 1
-**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04
+### Phase 7: Polish, Testing & Distribution
+**Goal**: Harden the app with proper error handling, loading states, empty states, end-to-end testing of all business rules, and produce a distributable APK via EAS Build.
+**Depends on**: Phases 3, 4, 5, 6
+**Requirements**: (cross-cutting quality requirements)
 **Success Criteria**:
-  1. An Expo project is initialized and runs on an Android emulator/device.
-  2. A secure storage mechanism remembers the user session.
-  3. Users can login using a phone number and 6-digit PIN code.
-  4. Users are directed to their correct portal view upon login.
+  1. Every screen handles: loading (skeleton), empty (illustration + guidance text), and error (toast + retry) states.
+  2. Business rule integration tests pass: attendance → decrement → payout chain, undo chain, session completion.
+  3. EAS Build produces a signed APK installable on Android devices.
+  4. APK distributed to 3+ test users (admin, teacher, student) for UAT.
 **Plans**: 2 plans
-- [ ] 02-01: Bootstrap Expo project with NativeWind, Cairo font, and navigation.
-- [ ] 02-02: Implement PIN login and session persistence.
-
-### Phase 3: Secretary Portal
-**Goal**: Build the cashier management features to search students, create new student accounts, and process payments.
-**Depends on**: Phase 2
-**Requirements**: SECR-01, SECR-02, SECR-03, SECR-04
-**Success Criteria**:
-  1. Secretary can search student database.
-  2. Secretary can register a student inline.
-  3. Secretary can record an 8-session subscription fee.
-  4. Daily cash balance matches total today payments.
-**Plans**: 2 plans
-- [ ] 03-01: Implement student search, directory, and inline registration.
-- [ ] 03-02: Implement subscription payments and daily cashier ledger.
-
-### Phase 4: Teacher Portal
-**Goal**: Allow teachers to view their timetables, lists of classes, and take attendance logs.
-**Depends on**: Phase 2
-**Requirements**: TEAC-01, TEAC-02, TEAC-03, TEAC-04, TEAC-05
-**Success Criteria**:
-  1. Teacher views assigned classes and schedules.
-  2. Teacher opens attendance sheet for any active class.
-  3. Present/Absent check-ins update local and database states.
-  4. "Undo" restores sessions correctly.
-**Plans**: 2 plans
-- [ ] 04-01: Implement class listings and weekly timetable.
-- [ ] 04-02: Implement attendance sheet roster, present/absent triggers, and undo option.
-
-### Phase 5: Student Portal
-**Goal**: Give students/parents access to their timetables and lesson credits.
-**Depends on**: Phase 2
-**Requirements**: STUD-01, STUD-02, STUD-03
-**Success Criteria**:
-  1. Student views personalized weekly schedule.
-  2. Student checks remaining lesson credits.
-  3. Warning triggers when credits run low (1 or 0 sessions left).
-**Plans**: 1 plan
-- [ ] 05-01: Implement student dashboard showing timetable and remaining balance warning card.
-
-### Phase 6: Admin Portal
-**Goal**: Admin control dashboard showing stats, weekly timetable matrices, and teacher payouts.
-**Depends on**: Phase 2
-**Requirements**: ADMN-01, ADMN-02, ADMN-03, ADMN-04, ADMN-05
-**Success Criteria**:
-  1. Admin views overview statistics.
-  2. Admin views master weekly timetable grid.
-  3. Admin checks and marks teacher payouts as paid (the Yellow Highlighter).
-**Plans**: 2 plans
-- [ ] 06-01: Implement admin statistics, master class lists, and full timetable matrix.
-- [ ] 06-02: Implement teacher payouts log and "Yellow Highlighter" toggles.
+- [ ] 07-01: Polish — loading skeletons, empty states, error handling, edge case fixes across all portals.
+- [ ] 07-02: EAS Build configuration, APK generation, and test distribution.
 
 ---
 
@@ -97,13 +131,14 @@ The roadmap describes the transition from a Next.js web application to a fully p
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Backend & DB Schema | 0/1 | Not started | - |
-| 2. Expo Initialization | 0/2 | Not started | - |
-| 3. Secretary Portal | 0/2 | Not started | - |
-| 4. Teacher Portal | 0/2 | Not started | - |
-| 5. Student Portal | 0/1 | Not started | - |
-| 6. Admin Portal | 0/2 | Not started | - |
+| 1. Database Schema & Triggers | 0/3 | Not started | - |
+| 2. Expo Shell, Design System & Auth | 0/3 | Not started | - |
+| 3. Admin Portal (CRUD) | 0/3 | Not started | - |
+| 4. Secretary Portal | 0/2 | Not started | - |
+| 5. Teacher Portal | 0/2 | Not started | - |
+| 6. Student Portal | 0/1 | Not started | - |
+| 7. Polish, Testing & Distribution | 0/2 | Not started | - |
 
 ---
 *Roadmap defined: 2026-05-23*
-*Last updated: 2026-05-23 after initial definition*
+*Last updated: 2026-05-23 — CTO audit rewrite*

@@ -4,15 +4,15 @@
 
 See: .planning/PROJECT.md (updated 2026-05-23)
 
-**Core value:** Provide a simple, mobile-first interface for tracking student attendance and managing tuition payments on the go.
-**Current focus:** Phase 1: Backend & DB Schema (Supabase)
+**Core value:** Replace physical ledgers and attendance sheets with a mobile-first interface for tracking attendance, payments, and teacher payouts.
+**Current focus:** Phase 1: Database Schema & Triggers (Supabase)
 
 ## Current Position
 
-Phase: 1 of 6 (Backend & DB Schema)
-Plan: 0 of 1 in current phase
+Phase: 1 of 7 (Database Schema & Triggers)
+Plan: 0 of 3 in current phase
 Status: Ready to plan
-Last activity: 2026-05-23 — Project initialized, config, project declaration, requirements, and roadmap written.
+Last activity: 2026-05-23 — CTO audit rewrite. PROJECT.md, REQUIREMENTS.md, ROADMAP.md fully rewritten.
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -27,12 +27,13 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Backend & DB Schema | 0/1 | - | - |
-| 2. Expo Initialization | 0/2 | - | - |
-| 3. Secretary Portal | 0/2 | - | - |
-| 4. Teacher Portal | 0/2 | - | - |
-| 5. Student Portal | 0/1 | - | - |
-| 6. Admin Portal | 0/2 | - | - |
+| 1. Database Schema & Triggers | 0/3 | - | - |
+| 2. Expo Shell, Design System & Auth | 0/3 | - | - |
+| 3. Admin Portal (CRUD) | 0/3 | - | - |
+| 4. Secretary Portal | 0/2 | - | - |
+| 5. Teacher Portal | 0/2 | - | - |
+| 6. Student Portal | 0/1 | - | - |
+| 7. Polish, Testing & Distribution | 0/2 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: None
@@ -45,6 +46,11 @@ Progress: [░░░░░░░░░░] 0%
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [CTO Audit]: Restructured from 6 → 7 phases. Admin CRUD moved to Phase 3 (before Secretary/Teacher).
+- [CTO Audit]: Added `subjects`, `student_classes`, `payments` tables to schema requirements.
+- [CTO Audit]: Pinned Expo SDK 52, NativeWind v4, Expo Router v4, TanStack Query v5, Zustand.
+- [CTO Audit]: Fresh Supabase project (no data migration from old itc-web).
+- [CTO Audit]: Online-only for v1. Offline mode deferred to v2.
 - [Initialization]: Pivot to Expo (React Native) for mobile portals.
 
 ### Pending Todos
@@ -53,10 +59,10 @@ None yet.
 
 ### Blockers/Concerns
 
-None yet.
+- Supabase project not yet created. Need URL + anon key before Phase 1 execution.
 
 ## Session Continuity
 
-Last session: 2026-05-23 21:00
-Stopped at: Project initialization complete.
-Resume file: None
+Last session: 2026-05-23 21:04
+Stopped at: CTO audit rewrite complete. All planning documents rewritten.
+Resume file: .planning/ROADMAP.md

@@ -2,66 +2,87 @@
 
 ## What This Is
 
-A premium, easy-to-use, and visually stunning mobile application built with Expo (React Native) and Supabase to streamline school management for ITC. The application is localized in Arabic (RTL, Cairo font) and replaces a physical front desk ledger with role-based mobile portals for Admin, Secretary, Teachers, and Students/Parents.
+A premium, production-ready mobile application built with **Expo (React Native)** and **Supabase** to digitize the daily operations of ITC — a private language school in Algeria. The app replaces physical ledgers, attendance sheets, and timetable boards with role-based mobile portals for **Admin**, **Secretary**, **Teachers**, and **Students/Parents**.
+
+The application is fully localized in **Arabic (RTL)**, uses the **Cairo** font, and is designed for low-literacy, mobile-first users who need to accomplish tasks in seconds with one hand.
 
 ## Core Value
 
-Provide a simple, mobile-first interface for tracking student attendance and managing tuition payments on the go.
+Replace the physical front-desk ledger and paper attendance sheets with a simple, mobile-first interface for tracking student attendance, managing tuition payments, and monitoring teacher payouts — all in the pocket of every stakeholder.
 
-## Requirements
+## The Real-World Problem
 
-### Validated
+1. **Secretary** manually writes cash payments in a physical ledger book. Loses track of which students paid and which are overdue.
+2. **Teachers** carry paper attendance sheets with 8 columns (S1–S8). When a student completes 8 sessions, the secretary should know — but communication breaks down.
+3. **Admin** highlights rows in yellow marker when a teacher has been paid for a student's block. This visual system works but is fragile and non-searchable.
+4. **Students/Parents** have no visibility into their own status — they show up and ask "how many sessions do I have left?"
 
-(None yet — greenfield rebuild from scratch)
+## Business Rules (Non-Negotiable)
 
-### Active
-
-- [ ] **Auth Strategy**: Phone-number and 6-digit PIN-code authentication across four roles (Admin, Secretary, Teacher, Student).
-- [ ] **Splash & Landing**: A vibrating, beautifully branded entry landing screen linking to all 4 portals.
-- [ ] **Teacher Portal**:
-  - [ ] View assigned classes list.
-  - [ ] View teacher's weekly timetable.
-  - [ ] View student attendance sheet for any class.
-  - [ ] Mark attendance (Present/Absent check-in buttons) and support "Undo" action.
-- [ ] **Student Portal**:
-  - [ ] View personal weekly timetable.
-  - [ ] View active subscription status and number of sessions remaining.
-- [ ] **Secretary Portal**:
-  - [ ] View, search, and register new students.
-  - [ ] Record cash payments (subscriptions) for classes (8-session blocks).
-  - [ ] View daily cash register totals and active subscription log.
-- [ ] **Admin Portal**:
-  - [ ] View all teachers, students, classes, and schedules.
-  - [ ] View full weekly timetable matrix.
-  - [ ] Monitor cashier totals (daily and monthly inflows).
-  - [ ] Monitor pending teacher payouts with yellow-marker validation status.
-- [ ] **Supabase Backend Rebuild**:
-  - [ ] Schema mapping for `users`, `classes`, `student_subscriptions`, `attendance_logs`, `teacher_payouts`, `rooms`.
-  - [ ] PostgreSQL triggers to automatically decrement sessions and create teacher payouts when attendance is marked, with rollback support when attendance is undone.
-
-### Out of Scope
-
-- **Online Credit Card Payments**: Excluded because all tuition transactions are conducted in manual cash at the school's front desk.
-- **Advanced Gradebooks**: Out of scope for this milestone; keeping focus on attendance, payments, and payouts.
-- **Real-time In-app Chat**: External messaging platforms (e.g., WhatsApp, Telegram) will be used for notifications and group chats.
+- **8-Session Block**: Every subscription is exactly 8 sessions. When sessions_remaining hits 0, the subscription is "completed" and the student must renew.
+- **Cash-Only Payments**: No online payments. Secretary records "I received X dinars in cash" — that's it.
+- **Teacher Payouts**: When a student's 8-session block completes, a payout record is created for the teacher. Admin marks it as "paid" with the Yellow Highlighter.
+- **Undo Attendance**: Teachers can undo a mistaken attendance mark within the same session. This reverses the session decrement and removes any auto-created payout.
+- **Subjects**: Classes are organized by subject (English, French, Mathematics). Payments are logged by subject. This is critical for the secretary's daily ledger.
 
 ## Context
 
-- **Locale & Accessibility**: Right-to-Left (RTL) text direction is default. Use Arabic language labels exclusively for the user-facing app screens, utilizing the Cairo font.
-- **Form Factor**: Primarily mobile phones (Android and iOS). The UX must be optimized for single-hand touch interaction, large icons, and big click targets.
+- **Country**: Algeria
+- **Currency**: Algerian Dinar (DZD / دج). Common amounts: 2500, 4000, 600.
+- **Locale & Accessibility**: Right-to-Left (RTL) text direction is default. Arabic-only interface using Cairo font. No French or English in the user-facing app.
+- **Form Factor**: Primarily Android phones. UX optimized for single-hand touch, large icons, 48px min touch targets.
+- **Network**: Assume online-only for v1. Graceful error toasts on network failure. Offline mode deferred to v2.
+- **Time Slots**: 1.5-hour blocks: 08:00–09:30, 09:30–11:00, 11:00–12:30, 12:30–14:00, 14:00–15:30, 15:30–17:00, 17:00–18:30, 18:30–20:00.
+- **Rooms**: 6 physical rooms: Salle 1 "Kids", Salle 2 "Petit", Salle 3 "Longue", Salle 4 "Bleu", Salle 5 "Bureau", Salle 6 "VIP".
+- **Data Migration**: Fresh Supabase project. No data migration from old `itc-web` project.
 
 ## Constraints
 
-- **Tech Stack**: Expo (React Native), Supabase backend, Tailwind CSS / NativeWind styling, Cairo font.
-- **Authentication**: Simple PIN-based validation to avoid email management complexity for children and teachers.
-- **Hosting/Infrastructure**: Needs to work with standard Supabase project tier.
+| Constraint | Value | Rationale |
+|-----------|-------|-----------|
+| **Runtime** | Expo SDK 52 | Latest stable, required for NativeWind v4 |
+| **Styling** | NativeWind v4 (Tailwind CSS) | Utility-first, consistent with web Tailwind knowledge |
+| **Navigation** | Expo Router v4 (file-based) | Native deep-linking, tab navigation, automatic back handling |
+| **Server State** | TanStack Query (React Query) v5 | Caching, refetching, optimistic updates for Supabase calls |
+| **Local State** | Zustand | Lightweight store for auth session, UI preferences |
+| **Secure Storage** | expo-secure-store | JWT/session token persistence across app restarts |
+| **Backend** | Supabase (PostgreSQL) | Auth RPCs, realtime optional, triggers, RLS |
+| **Supabase Region** | Frankfurt (eu-central-1) | Closest to Algeria for latency |
+| **Icons** | Lucide React Native | Consistent stroke-width, RTL-friendly |
+| **Font** | Cairo (Arabic) + Inter (Latin/Numbers) | High legibility for Arabic + tabular numbers |
+| **Min Android** | Android 8.0 (API 26) | Covers 95%+ of Algerian Android devices |
+| **Build** | EAS Build (Expo Application Services) | Cloud-built APKs for distribution |
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| React Native / Expo | Pivot from web platform to ensure true offline-capable native app feel and home screen presence for students and teachers | — Pending |
-| PIN/Phone Auth | Avoids the friction of email validation and password resets | — Pending |
+| React Native / Expo over Next.js web | True native app feel, home screen icon, SecureStore, push notifications in v2 | ✅ Approved |
+| Phone + 6-digit PIN auth (custom RPC) | Avoids SMS gateway costs (Twilio is expensive in Algeria), avoids email complexity for children | ✅ Approved |
+| Expo Router (file-based) over React Navigation | Simpler mental model, automatic deep-linking, tab-based layout matches our portal structure | ✅ Approved |
+| TanStack Query for server state | Handles caching, refetching, loading/error states — critical for attendance marking UX | ✅ Approved |
+| Admin creates all base data first | Rooms, subjects, teachers, classes, and timetable must exist before secretary or teacher can operate | ✅ Approved |
+| Fresh Supabase project (no migration) | Old schema was messy, triggers didn't exist, cleaner to rebuild | ✅ Approved |
+| Online-only for v1 | Offline sync is complex, school has WiFi, defer to v2 | ✅ Approved |
+
+## Requirements
+
+### Validated
+(None yet — greenfield rebuild from scratch)
+
+### Active
+See [REQUIREMENTS.md](.planning/REQUIREMENTS.md) for the full traceable list.
+
+### Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Online payment gateway (Stripe/PayPal) | Cash-only payments at the school desk |
+| Advanced gradebooks / quizzes | Focus is strictly on logistics: attendance, timetables, and cash flow |
+| Real-time in-app chat | WhatsApp/Telegram groups already serve this purpose |
+| Offline mode | Deferred to v2; school has WiFi |
+| iOS support | Deferred to v2; primary user base is Android |
+| Push notifications | Deferred to v2; requires Expo push token infrastructure |
 
 ---
-*Last updated: 2026-05-23 after initialization*
+*Last updated: 2026-05-23 — CTO audit rewrite*
