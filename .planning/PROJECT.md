@@ -58,12 +58,25 @@ Replace the physical front-desk ledger and paper attendance sheets with a simple
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | React Native / Expo over Next.js web | True native app feel, home screen icon, SecureStore, push notifications in v2 | ✅ Approved |
-| Phone + 6-digit PIN auth (custom RPC) | Avoids SMS gateway costs (Twilio is expensive in Algeria), avoids email complexity for children | ✅ Approved |
+| **Auth: Supabase Auth with phone→email mapping (Option A)** | Map phone as `{phone}@itc.local` email, PIN as password. Use `signInWithPassword()` for real JWT. RLS works naturally via `auth.uid()`. No service role key in the mobile app. Admin creates auth.users rows via `supabase.auth.admin.createUser()` server-side RPC. | ✅ Approved |
 | Expo Router (file-based) over React Navigation | Simpler mental model, automatic deep-linking, tab-based layout matches our portal structure | ✅ Approved |
 | TanStack Query for server state | Handles caching, refetching, loading/error states — critical for attendance marking UX | ✅ Approved |
 | Admin creates all base data first | Rooms, subjects, teachers, classes, and timetable must exist before secretary or teacher can operate | ✅ Approved |
 | Fresh Supabase project (no migration) | Old schema was messy, triggers didn't exist, cleaner to rebuild | ✅ Approved |
 | Online-only for v1 | Offline sync is complex, school has WiFi, defer to v2 | ✅ Approved |
+| Soft deletes via `is_active` flag | Never hard-delete users/classes. Set `is_active = false`. Prevents cascade orphan issues. | ✅ Approved |
+| Timezone: CET (Africa/Algiers) | All date comparisons use `AT TIME ZONE 'Africa/Algiers'`. Supabase stores UTC, app displays CET. | ✅ Approved |
+| Pagination: cursor-based, 50 per page | Student lists, payment ledgers use cursor pagination. Prevents UI freeze on 200+ students. | ✅ Approved |
+
+## Supabase Configuration
+
+| Property | Value |
+|----------|-------|
+| **Project URL** | `https://oyluimvpifnhfqhcuuvz.supabase.co` (existing project from itc-web, will reset schema) |
+| **Region** | Frankfurt (eu-central-1) |
+| **Anon Key** | Stored in `.env` — never committed to git |
+| **Auth Strategy** | Supabase Auth with `{phone}@itc.local` email mapping + PIN as password |
+| **PIN Security** | 6-digit, bcrypt-hashed by Supabase Auth internally. Rate limit: 5 failed attempts → 15min lockout (Supabase built-in). |
 
 ## Requirements
 
