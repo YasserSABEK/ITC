@@ -319,16 +319,17 @@ export default function PayoutsScreen() {
       ) : errorPayouts ? (
         <ErrorBanner message="تعذر تحميل قائمة مستحقات الأساتذة." onRetry={handleRetryAll} className="my-10" />
       ) : payouts.length === 0 ? (
-        <EmptyState
-          icon={CheckCircle}
-          title={selectedStatus === 'pending' ? 'لا توجد مستحقات معلقة' : 'السجل فارغ'}
-          description={
-            selectedStatus === 'pending'
-              ? 'تمت تسوية جميع مستحقات الأساتذة المالية في النظام.'
-              : 'لم يتم تسجيل أي دفعات مالية مسواة بعد.'
-          }
-          className="pb-12"
-        />
+        <View className="pb-12">
+          <EmptyState
+            icon={CheckCircle}
+            title={selectedStatus === 'pending' ? 'لا توجد مستحقات معلقة' : 'السجل فارغ'}
+            description={
+              selectedStatus === 'pending'
+                ? 'تمت تسوية جميع مستحقات الأساتذة المالية في النظام.'
+                : 'لم يتم تسجيل أي دفعات مالية مسواة بعد.'
+            }
+          />
+        </View>
       ) : (
         <FlatList
           data={payouts}
