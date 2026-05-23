@@ -13,8 +13,8 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 - [x] **Phase 1: Database Schema & Triggers** — PostgreSQL tables, triggers, RPCs, RLS policies, and seed data on Supabase.
 - [x] **Phase 2: Expo Shell, Design System & Auth** — Bootstrap Expo project, shared component library, Cairo/RTL, bottom navigation, PIN login.
 - [x] **Phase 3: Admin Portal (CRUD)** — Create rooms, subjects, teachers, classes, build weekly timetable, teacher payout management.
-- [ ] **Phase 4: Secretary Portal** — Student registration, enrollment, cash payments, daily ledger, WhatsApp receipts.
-- [ ] **Phase 5: Teacher Portal** — Class list, weekly timetable, attendance matrix (S1–S8), undo action.
+- [x] **Phase 4: Secretary Portal** — Student registration, enrollment, cash payments, daily ledger, WhatsApp receipts.
+- [x] **Phase 5: Teacher Portal** — Class list, weekly timetable, attendance matrix (S1–S8), undo action.
 - [ ] **Phase 6: Student Portal** — Session credit dashboard, weekly timetable, payment history.
 - [ ] **Phase 7: Polish, Testing & Distribution** — Error/empty/loading states, end-to-end testing, EAS Build, APK distribution.
 
@@ -82,9 +82,10 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
   4. Daily cash ledger shows today's payments with running total.
   5. Secretary can share a payment receipt via WhatsApp.
   6. Secretary can view the daily timetable.
-**Plans**: 2 plans
-- [ ] 04-01: Student directory — search, registration, enrollment, and student detail view.
-- [ ] 04-02: Cash payments — subscription creation, daily ledger, WhatsApp receipt sharing, timetable view.
+**Plans**: 3 plans
+- [x] 04-00: Payment Transaction RPC and Database Hardening.
+- [x] 04-01: Student directory — search, registration, enrollment, and student detail view.
+- [x] 04-02: Cash payments — subscription creation, daily ledger, WhatsApp receipt sharing, timetable view.
 
 ### Phase 5: Teacher Portal
 **Goal**: Give teachers a fast, touch-optimized interface to view their schedule, open class rosters, and mark attendance with instant visual feedback and undo support.
@@ -134,8 +135,8 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 | 1. Database Schema & Triggers | 3/3 | Complete | 2026-05-23 |
 | 2. Expo Shell, Design System & Auth | 3/3 | Complete | 2026-05-23 |
 | 3. Admin Portal (CRUD) | 4/4 | Complete | 2026-05-23 |
-| 4. Secretary Portal | 0/2 | Not started | - |
-| 5. Teacher Portal | 0/2 | Not started | - |
+| 4. Secretary Portal | 3/3 | Complete | 2026-05-23 |
+| 5. Teacher Portal | 2/2 | Complete | 2026-05-23 |
 | 6. Student Portal | 0/1 | Not started | - |
 | 7. Polish, Testing & Distribution | 0/2 | Not started | - |
 
