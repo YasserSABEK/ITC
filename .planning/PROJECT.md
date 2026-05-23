@@ -42,7 +42,7 @@ Replace the physical front-desk ledger and paper attendance sheets with a simple
 |-----------|-------|-----------|
 | **Runtime** | Expo SDK 52 | Latest stable, required for NativeWind v4 |
 | **Styling** | NativeWind v4 (Tailwind CSS) | Utility-first, consistent with web Tailwind knowledge |
-| **Navigation** | Expo Router v4 (file-based) | Native deep-linking, tab navigation, automatic back handling |
+| **Navigation** | Expo Router v3 (file-based) | Native deep-linking, tab navigation, automatic back handling |
 | **Server State** | TanStack Query (React Query) v5 | Caching, refetching, optimistic updates for Supabase calls |
 | **Local State** | Zustand | Lightweight store for auth session, UI preferences |
 | **Secure Storage** | expo-secure-store | JWT/session token persistence across app restarts |
@@ -72,7 +72,7 @@ Replace the physical front-desk ledger and paper attendance sheets with a simple
 
 | Property | Value |
 |----------|-------|
-| **Project URL** | `https://oyluimvpifnhfqhcuuvz.supabase.co` (existing project from itc-web, will reset schema) |
+| **Project URL** | `https://iozwrcoztnkgblvitebz.supabase.co` |
 | **Region** | Frankfurt (eu-central-1) |
 | **Anon Key** | Stored in `.env` — never committed to git |
 | **Auth Strategy** | Supabase Auth with `{phone}@itc.local` email mapping + PIN as password |

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: execution
-stopped_at: Phase 1 database schema fully executed, triggers active, RLS verified, seed populated. Phase 2 planned.
-last_updated: "2026-05-23T20:31:30.000Z"
-last_activity: 2026-05-23 — Completed Phase 1 backend implementation. Configured plans for Phase 2.
+stopped_at: Phase 2 (Expo Shell, Design System & Auth) completed. Files created, typechecked, and verified.
+last_updated: "2026-05-23T20:50:00.000Z"
+last_activity: 2026-05-23 — Completed Phase 2 Expo Shell and Auth implementation.
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 3
-  percent: 50
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State
@@ -21,31 +21,31 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-23)
 
 **Core value:** Replace physical ledgers and attendance sheets with a mobile-first interface for tracking attendance, payments, and teacher payouts.
-**Current focus:** Phase 2: Expo Shell, Design System & Auth
+**Current focus:** Phase 3: Admin Portal (CRUD)
 
 ## Current Position
 
-Phase: 2 of 7 (Expo Shell, Design System & Auth)
+Phase: 3 of 7 (Admin Portal)
 Plan: 0 of 3 in current phase
-Status: Ready to execute
-Last activity: 2026-05-23 — Completed Phase 1 backend implementation. Configured plans for Phase 2.
+Status: Ready to plan
+Last activity: 2026-05-23 — Completed Phase 2 Expo Shell, Design System, and Auth.
 
-Progress: [██░░░░░░░░] 14% (1/7 phases complete)
+Progress: [████░░░░░░] 28% (2/7 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 6
 - Average duration: 15 min
-- Total execution time: 0.75 hours
+- Total execution time: 1.5 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Database Schema & Triggers | 3/3 | Complete | 15m |
-| 2. Expo Shell, Design System & Auth | 0/3 | Planned | - |
-| 3. Admin Portal (CRUD) | 0/3 | - | - |
+| 2. Expo Shell, Design System & Auth | 3/3 | Complete | 15m |
+| 3. Admin Portal (CRUD) | 0/3 | Planned | - |
 | 4. Secretary Portal | 0/2 | - | - |
 | 5. Teacher Portal | 0/2 | - | - |
 | 6. Student Portal | 0/1 | - | - |
@@ -64,10 +64,12 @@ Recent decisions affecting current work:
 
 - [CTO Audit]: Restructured from 6 → 7 phases. Admin CRUD moved to Phase 3 (before Secretary/Teacher).
 - [CTO Audit]: Added `subjects`, `student_classes`, `payments` tables to schema requirements.
-- [CTO Audit]: Pinned Expo SDK 52, NativeWind v4, Expo Router v4, TanStack Query v5, Zustand.
-- [CTO Audit]: Fresh Supabase project (no data migration from old itc-web).
-- [CTO Audit]: Online-only for v1. Offline mode deferred to v2.
-- [Initialization]: Pivot to Expo (React Native) for mobile portals.
+- [CTO Audit]: Pinned Expo SDK 52, NativeWind v4, Expo Router v3, TanStack Query v5, Zustand.
+- [Cofounder Review]: Deferred visual-only component library (GlassCard, StatusBadge, ProgressRing, SearchBar, LoadingSkeleton) to portal phases.
+- [Cofounder Review]: Configured Native RTL inside `app.json` properties to prevent LTR-to-RTL JS flash.
+- [Cofounder Review]: Replaced custom tab bar with Expo Router's built-in `<Tabs>` layouts.
+- [Cofounder Review]: Added custom PIN keypad visual specifications (Algerian normalization, scale-down Pressable click states, WhatsApp reset link).
+- [Cofounder Review]: Added Global Error Boundary, NetInfo Connection Warning Banner, and centralized `useLogout()` hook.
 
 ### Pending Todos
 
@@ -80,5 +82,5 @@ None. Supabase credentials are successfully set up in `.env.local` and tested.
 ## Session Continuity
 
 Last session: 2026-05-23 21:30
-Stopped at: Phase 1 complete. Phase 2 planned.
+Stopped at: Phase 1 complete. Phase 2 plans revised based on cofounder review feedback. Ready to execute.
 Resume file: .planning/ROADMAP.md
