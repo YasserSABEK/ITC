@@ -1,39 +1,61 @@
-import { School, Plus, Search, Layers, UserCheck, ChevronDown, BookOpen } from "lucide-react";
+import { School, Search, Layers, UserCheck, ChevronDown, BookOpen } from "lucide-react";
+import { fetchClassesWithTeacher, fetchRooms, fetchSubjects } from "@/app/actions/classes";
+import { fetchTeachers } from "@/app/actions/teachers";
+import AddClassModal from "./components/AddClassModal";
+import EditClassModal from "./components/EditClassModal";
+import ClassAttendeesModal from "./components/ClassAttendeesModal";
 
-export default function AdminClassesPage() {
-  // Mock Grouped Data for Classes
-  const groupedClasses = [
-    {
-      subject: "اللغة الإنجليزية",
-      level: "متوسط",
-      color: "text-blue-600 bg-blue-100 border-blue-200",
-      count: 3,
-      classes: [
-        { id: '1', name: 'A1 English', teacher: 'أستاذ أحمد', room: 'قاعة 1 (Kids)', studentCount: 15, schedule: "السبت, الثلاثاء" },
-        { id: '2', name: 'A2 English', teacher: 'أستاذ أحمد', room: 'قاعة 4 (Bleu)', studentCount: 12, schedule: "الأحد, الأربعاء" },
-        { id: '3', name: 'B1 English', teacher: 'أستاذة سارة', room: 'قاعة 2 (Petit)', studentCount: 8, schedule: "الإثنين, الخميس" },
-      ]
-    },
-    {
-      subject: "الدعم المدرسي",
-      level: "الطور الثانوي",
-      color: "text-amber-600 bg-amber-100 border-amber-200",
-      count: 2,
-      classes: [
-        { id: '4', name: 'رياضيات BAC', teacher: 'أستاذ كمال', room: 'قاعة 3 (Grand)', studentCount: 22, schedule: "الجمعة" },
-        { id: '5', name: 'فيزياء BAC', teacher: 'أستاذ كمال', room: 'قاعة 3 (Grand)', studentCount: 18, schedule: "الجمعة" },
-      ]
-    },
-    {
-      subject: "اللغة الفرنسية",
-      level: "إبتدائي",
-      color: "text-rose-600 bg-rose-100 border-rose-200",
-      count: 1,
-      classes: [
-        { id: '6', name: 'Decibel 4', teacher: 'أستاذة محمدي', room: 'قاعة 2 (Petit)', studentCount: 10, schedule: "السبت" },
-      ]
+// Helper function to format time
+function formatTime(timeString: string | null) {
+  if (!timeString) return '';
+  return timeString.substring(0, 5); // "14:30:00" -> "14:30"
+}
+
+const daysList = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+export const revalidate = 0;
+
+export default async function AdminClassesPage() {
+  const classes = await fetchClassesWithTeacher();
+  const teachersList = await fetchTeachers();
+  const roomsList = await fetchRooms();
+  const subjectsList = await fetchSubjects();
+  
+  // Group the flat classes array into the structured Accordion format
+  const groups: Record<string, any> = {};
+
+  classes?.forEach(cls => {
+    const key = `${cls.subject}-${cls.level_group}`;
+    if (!groups[key]) {
+      groups[key] = {
+        subject: cls.subject,
+        level: cls.level_group,
+        color: "text-blue-600 bg-blue-100 border-blue-200", // We could randomize or hash this
+        count: 0,
+        classes: []
+      };
     }
-  ];
+    groups[key].count += 1;
+    groups[key].classes.push({
+      id: cls.id,
+      name: `${cls.subject} - ${cls.level_group}`,
+      subject: cls.subject,
+      level_group: cls.level_group,
+      teacher: (cls.users as any)?.full_name || 'غير محدد',
+      teacher_id: cls.teacher_id,
+      room: (cls.rooms as any)?.name || 'قاعة غير محددة',
+      room_id: cls.room_id,
+      day_of_week: cls.day_of_week,
+      start_time: cls.start_time,
+      end_time: cls.end_time,
+      studentCount: 0, // Would need a join query to get true count
+      schedules: cls.schedules && cls.schedules.length > 0 
+        ? cls.schedules.map((s: any) => `${daysList[s.dayOfWeek] || 'بدون يوم'} ${formatTime(s.startTime)} - ${formatTime(s.endTime)}`)
+        : [`${daysList[cls.day_of_week] || 'بدون يوم'} ${formatTime(cls.start_time)} - ${formatTime(cls.end_time)}`]
+    });
+  });
+
+  const groupedClasses = Object.values(groups);
 
   return (
     <div className="p-3 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-4 pb-24">
@@ -48,11 +70,7 @@ export default function AdminClassesPage() {
             تصنيف وتنظيم الأفواج الدراسية حسب المادة والمستوى.
           </p>
         </div>
-        
-        <button className="bg-primary text-white px-4 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-sm active:scale-95">
-          <Plus size={20} />
-          إنشاء فوج جديد
-        </button>
+        <AddClassModal teachers={teachersList} rooms={roomsList} subjects={subjectsList} />
       </header>
 
       {/* Search Bar */}
@@ -94,16 +112,24 @@ export default function AdminClassesPage() {
 
             {/* Group Content (Classes) */}
             <div className="p-4 bg-gray-50/30 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-               {group.classes.map((cls) => (
+               {group.classes.map((cls: any) => (
                  <div key={cls.id} className="bg-white border border-gray-100 rounded-xl p-3 sm:p-4 hover:border-primary/40 transition-colors shadow-sm group cursor-pointer relative overflow-hidden">
                     <div className={`absolute top-0 right-0 w-1 h-full ${group.color.split(' ')[0].replace('text-', 'bg-')}`}></div>
                     
                     <div className="pl-1 pr-2">
                       <div className="flex justify-between items-start mb-3">
-                         <span className="font-bold text-foreground text-base sm:text-lg">{cls.name}</span>
-                         <span className="text-xs font-bold bg-gray-50 text-muted px-2 py-1 rounded-lg flex items-center gap-1 border border-gray-100">
-                           <UsersIcon size={12} /> {cls.studentCount}
-                         </span>
+                         <div className="flex flex-col gap-1">
+                           <span className="font-bold text-foreground text-base sm:text-lg">{cls.name}</span>
+                         </div>
+                         <div className="flex items-center gap-2">
+                           <ClassAttendeesModal classId={cls.id} className={cls.name} />
+                           <EditClassModal 
+                             cls={cls} 
+                             teachers={teachersList} 
+                             rooms={roomsList} 
+                             subjects={subjectsList}
+                           />
+                         </div>
                       </div>
                       
                       <div className="flex flex-col gap-2">
@@ -116,8 +142,10 @@ export default function AdminClassesPage() {
                              <School size={12} />
                              <span>{cls.room}</span>
                            </div>
-                           <div className="text-[10px] font-bold text-primary tracking-wide">
-                             {cls.schedule}
+                           <div className="flex flex-col gap-1 items-end text-[10px] font-bold text-primary tracking-wide">
+                             {cls.schedules.map((s: string, idx: number) => (
+                               <span key={idx} className="bg-primary/5 px-2 py-0.5 rounded border border-primary/10">{s}</span>
+                             ))}
                            </div>
                         </div>
                       </div>
