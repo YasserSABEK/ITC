@@ -20,7 +20,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
 - [x] **Phase 7: Polish, Testing & Distribution** — Error/empty/loading states, end-to-end testing, EAS Build, APK distribution.
 
 ### Milestone 2.0 (Web Sync & PWA - Active)
-- [ ] **Phase 8: PWA Config & iOS Support** — Configure Web App Manifest, Service Worker caching, and iOS home-screen meta tags in Next.js.
+- [x] **Phase 8: PWA Config & iOS Support** — Configure Web App Manifest, Service Worker caching, and iOS home-screen meta tags in Next.js. (completed 2026-05-24)
 - [ ] **Phase 9: Design System, RTL & Keypad Sync** — Sync dark-mode theme, HSL color tokens, Cairo font, and build the visual PIN Login keypad.
 - [ ] **Phase 10: Admin Web Workspace & Payouts** — Secure teacher creation actions, class timetable builders, and Yellow Highlighter payouts.
 - [ ] **Phase 11: Secretary Cashier & Quick-Renew** — Student directories, cash payments, daily ledgers, WhatsApp receipts, and 1-click Quick Renew.
