@@ -52,7 +52,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   3. Reusable components (GlassCard, StatusBadge, ProgressRing, LoadingSkeleton) match mobile styling.
   4. Login screen renders the custom orange visual PIN keypad.
 **Plans**: 2 plans
-- [ ] 09-01: Integrate dark-slate Tailwind theme, Cairo RTL, and reusable glassmorphic components.
+- [x] 09-01: Integrate dark-slate Tailwind theme, Cairo RTL, and reusable glassmorphic components.
 - [ ] 09-02: Implement visual PIN Login keypad component with phone-to-email auth mapping.
 
 ### Phase 10: Admin Web Workspace & Payouts
@@ -109,8 +109,8 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| Phase 8: PWA Config & iOS Support | 0/1 | Active | — |
-| Phase 9: Design System, RTL & Keypad Sync | 0/2 | Pending | — |
+| Phase 8: PWA Config & iOS Support | 1/1 | Complete | 2026-05-24 |
+| Phase 9: Design System, RTL & Keypad Sync | 1/2 | Active | — |
 | Phase 10: Admin Web Workspace & Payouts | 0/2 | Pending | — |
 | Phase 11: Secretary Cashier & Quick-Renew | 0/2 | Pending | — |
 | Phase 12: Teacher Roster & Attendance Undo | 0/2 | Pending | — |
