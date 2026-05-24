@@ -114,7 +114,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
 | Phase 10: Admin Web Workspace & Payouts | 0/2 | Pending | — |
 | Phase 11: Secretary Cashier & Quick-Renew | 0/2 | Pending | — |
 | Phase 12: Teacher Roster & Attendance Undo | 0/2 | Pending | — |
-| Phase 13: Real-Time Sync & Verification | 0/1 | Pending | — |
+| Phase 13: Real-Time Sync & Verification | 0/1 | Planned | — |
 
 ---
 *Roadmap defined: 2026-05-24*
