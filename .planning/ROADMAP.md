@@ -15,7 +15,7 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 - [x] **Phase 3: Admin Portal (CRUD)** — Create rooms, subjects, teachers, classes, build weekly timetable, teacher payout management.
 - [x] **Phase 4: Secretary Portal** — Student registration, enrollment, cash payments, daily ledger, WhatsApp receipts.
 - [x] **Phase 5: Teacher Portal** — Class list, weekly timetable, attendance matrix (S1–S8), undo action.
-- [ ] **Phase 6: Student Portal** — Session credit dashboard, weekly timetable, payment history.
+- [x] **Phase 6: Student Portal** — Session credit dashboard, weekly timetable, payment history.
 - [ ] **Phase 7: Polish, Testing & Distribution** — Error/empty/loading states, end-to-end testing, EAS Build, APK distribution.
 
 ---
@@ -111,7 +111,7 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
   3. Warning banner appears when remaining sessions ≤ 1.
   4. Payment history lists past payments with date, amount, and class/subject.
 **Plans**: 1 plan
-- [ ] 06-01: Student dashboard — progress ring, weekly timetable, payment history, warning banner.
+- [x] 06-01: Student dashboard — progress ring, weekly timetable, payment history, warning banner.
 
 ### Phase 7: Polish, Testing & Distribution
 **Goal**: Harden the app with proper error handling, loading states, empty states, end-to-end testing of all business rules, and produce a distributable APK via EAS Build.
@@ -137,9 +137,9 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 | 3. Admin Portal (CRUD) | 4/4 | Complete | 2026-05-23 |
 | 4. Secretary Portal | 3/3 | Complete | 2026-05-23 |
 | 5. Teacher Portal | 2/2 | Complete | 2026-05-23 |
-| 6. Student Portal | 0/1 | Not started | - |
-| 7. Polish, Testing & Distribution | 0/2 | Not started | - |
+| 6. Student Portal | 1/1 | Complete | 2026-05-24 |
+| 7. Polish, Testing & Distribution | 0/2 | In progress | - |
 
 ---
 *Roadmap defined: 2026-05-23*
-*Last updated: 2026-05-23 — CTO audit rewrite*
+*Last updated: 2026-05-24 — Phase 6 completed, planning Phase 7*
