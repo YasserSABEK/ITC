@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { supabase as supabaseClient } from '../../src/lib/supabase';
@@ -35,6 +35,21 @@ import {
   BookOpen,
 } from 'lucide-react-native';
 
+interface RosterSubscription {
+  id: string;
+  sessions_remaining: number;
+  status: string;
+  created_at: string;
+  is_paid: boolean;
+  payout_status: string | null;
+  attendance_logs: {
+    id: string;
+    session_number: number;
+    date: string;
+    is_present: boolean;
+  }[];
+}
+
 interface RosterStudent {
   student_id: string;
   student_name: string;
@@ -42,12 +57,15 @@ interface RosterStudent {
   subscription_id: string | null;
   sessions_remaining: number | null;
   subscription_status: string | null;
+  is_paid: boolean;
+  payout_status: string | null;
   attendance_logs: {
     id: string;
     session_number: number;
     date: string;
     is_present: boolean;
   }[];
+  subscriptions?: RosterSubscription[];
 }
 
 interface TeacherClass {
@@ -75,6 +93,9 @@ export default function AttendanceScreen() {
   const [studentSearch, setStudentSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  // Selected subscription history cycle map per student
+  const [selectedSubscriptionIds, setSelectedSubscriptionIds] = useState<Record<string, string>>({});
+
   // Active Marking BottomSheet State
   const [activeMarking, setActiveMarking] = useState<{
     studentId: string;
@@ -93,7 +114,17 @@ export default function AttendanceScreen() {
   // Client-Side Double Tap Spinner Lock Map
   const [markingStudentIds, setMarkingStudentIds] = useState<Record<string, boolean>>({});
 
-  const undoTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Selected Log Details BottomSheet State
+  const [selectedLogDetails, setSelectedLogDetails] = useState<{
+    studentId: string;
+    studentName: string;
+    sessionNumber: number;
+    date: string;
+    isPresent: boolean;
+    logId: string;
+  } | null>(null);
+
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (initialClassId) {
@@ -191,6 +222,15 @@ export default function AttendanceScreen() {
     },
   });
 
+  useFocusEffect(
+    React.useCallback(() => {
+      refetchClasses();
+      if (selectedClassId) {
+        refetchRoster();
+      }
+    }, [refetchClasses, refetchRoster, selectedClassId])
+  );
+
   const selectedClassDetails = useMemo(() => {
     return classes.find((c) => c.id === selectedClassId);
   }, [classes, selectedClassId]);
@@ -250,12 +290,37 @@ export default function AttendanceScreen() {
           if (!old) return old;
           return old.map((student) => {
             if (student.student_id === studentId) {
+              // New cycle: student finished 8 sessions, teacher is starting a fresh subscription
+              const isNewCycle = sessionNumber === 1 && student.sessions_remaining === 0;
+
               const newLog = {
                 id: 'temp-id-' + Date.now(),
                 session_number: sessionNumber,
                 date: new Date().toISOString().split('T')[0],
                 is_present: isPresent,
               };
+
+              if (isNewCycle) {
+                // Reset to fresh subscription — backend creates a new one
+                const newTempSub: RosterSubscription = {
+                  id: 'temp-sub-id-' + Date.now(),
+                  sessions_remaining: 7,
+                  status: 'active',
+                  created_at: new Date().toISOString(),
+                  is_paid: false,
+                  payout_status: null,
+                  attendance_logs: [newLog],
+                };
+                return {
+                  ...student,
+                  sessions_remaining: 7, // 8 - 1 (just marked)
+                  subscription_status: 'active',
+                  is_paid: false,
+                  payout_status: null,
+                  attendance_logs: [newLog],
+                  subscriptions: [newTempSub, ...(student.subscriptions || [])],
+                };
+              }
 
               const updatedLogs = [
                 ...(student.attendance_logs || []).filter(
@@ -264,10 +329,25 @@ export default function AttendanceScreen() {
                 newLog,
               ];
 
+              const updatedSubscriptions = (student.subscriptions || []).map((sub, index) => {
+                if (index === 0) { // update the latest/active subscription
+                  return {
+                    ...sub,
+                    sessions_remaining: Math.max(0, (sub.sessions_remaining || 8) - 1),
+                    attendance_logs: [
+                      ...(sub.attendance_logs || []).filter((l) => l.session_number !== sessionNumber),
+                      newLog
+                    ]
+                  };
+                }
+                return sub;
+              });
+
               return {
                 ...student,
                 sessions_remaining: Math.max(0, (student.sessions_remaining || 8) - 1),
                 attendance_logs: updatedLogs,
+                subscriptions: updatedSubscriptions,
               };
             }
             return student;
@@ -400,8 +480,32 @@ export default function AttendanceScreen() {
     return `${parts[0]}:${parts[1]}`;
   };
 
+  const formatDateArabic = (dateStr: string) => {
+    if (!dateStr) return '';
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const year = parseInt(parts[0], 10);
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      
+      const monthsArabic = [
+        'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
+        'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ];
+      const month = monthsArabic[monthIdx];
+      return `${day} ${month} ${year}`;
+    } catch (e) {
+      return dateStr;
+    }
+  };
+
   const renderClassItem = ({ item }: { item: TeacherClass }) => (
-    <Pressable onPress={() => setSelectedClassId(item.id)} className="active:opacity-90 mb-4">
+    <Pressable
+      onPress={() => setSelectedClassId(item.id)}
+      className="mb-4"
+      style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }]}
+    >
       <GlassCard intensity="medium" className="border border-slate-800/80">
         <View className="flex-row items-center justify-between">
           <ChevronLeft size={20} color="#94a3b8" />
@@ -435,16 +539,63 @@ export default function AttendanceScreen() {
   );
 
   const renderStudentItem = ({ item: student }: { item: RosterStudent }) => {
-    const logs = student.attendance_logs || [];
-    const isLocked = !student.subscription_id || student.sessions_remaining === 0;
+    const studentSubscriptions = student.subscriptions || [];
+    const selectedSubId = selectedSubscriptionIds[student.student_id] || student.subscription_id;
+    const activeSub = studentSubscriptions.find((s) => s.id === selectedSubId) || studentSubscriptions[0];
+
+    const logs = activeSub ? (activeSub.attendance_logs || []) : (student.attendance_logs || []);
+    const sessionsRemaining = activeSub ? activeSub.sessions_remaining : (student.sessions_remaining ?? 8);
+    const subStatus = activeSub ? activeSub.status : student.subscription_status;
+    const isPaid = activeSub ? activeSub.is_paid : student.is_paid;
+    const payoutStatus = activeSub ? activeSub.payout_status : student.payout_status;
+
+    const isLocked = sessionsRemaining === 0;
 
     // Calculate next unmarked session index: 1-8
     const nextSessionIndex = logs.length > 0 ? Math.max(...logs.map((l) => l.session_number)) + 1 : 1;
 
     const isMarkingLoading = markingStudentIds[student.student_id];
+    const currentIndex = activeSub ? studentSubscriptions.findIndex((s) => s.id === activeSub.id) : 0;
+    const isViewingLatest = currentIndex === 0;
+
+    // Color frame evaluation
+    let cardStyle: any = {
+      borderColor: 'rgba(30, 41, 59, 0.8)',
+    };
+    
+    if (!isPaid) {
+      cardStyle = {
+        borderColor: 'rgba(239, 68, 68, 0.4)',
+        shadowColor: '#ef4444',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
+        elevation: 3,
+      };
+    } else {
+      if (payoutStatus === 'paid') {
+        cardStyle = {
+          borderColor: 'rgba(16, 185, 129, 0.4)',
+          shadowColor: '#10b981',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.1,
+          shadowRadius: 6,
+          elevation: 3,
+        };
+      } else {
+        cardStyle = {
+          borderColor: 'rgba(245, 158, 11, 0.4)',
+          shadowColor: '#f59e0b',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.1,
+          shadowRadius: 6,
+          elevation: 3,
+        };
+      }
+    }
 
     return (
-      <GlassCard intensity="medium" className="mb-4 border border-slate-800/80 p-4 relative">
+      <GlassCard intensity="medium" className="mb-4 border p-4 relative" style={cardStyle}>
         {/* Loading Spinner Lock */}
         {isMarkingLoading && (
           <View className="absolute inset-0 bg-slate-950/70 rounded-2xl justify-center items-center z-50">
@@ -452,16 +603,77 @@ export default function AttendanceScreen() {
           </View>
         )}
 
+        {/* Cycle History Selector */}
+        {studentSubscriptions.length > 1 && (
+          <View className="flex-row justify-between items-center bg-slate-950/60 border border-slate-900 rounded-xl px-3 py-1.5 mb-3.5">
+            <Pressable
+              onPress={() => {
+                if (currentIndex < studentSubscriptions.length - 1) {
+                  setSelectedSubscriptionIds(prev => ({
+                    ...prev,
+                    [student.student_id]: studentSubscriptions[currentIndex + 1].id
+                  }));
+                }
+              }}
+              disabled={currentIndex === studentSubscriptions.length - 1}
+              className={`p-1 ${currentIndex === studentSubscriptions.length - 1 ? 'opacity-20' : 'active:opacity-60'}`}
+            >
+              <ChevronRight size={16} color="#94a3b8" />
+            </Pressable>
+
+            <Text className="text-slate-400 font-cairoBold text-xs">
+              الشهر {studentSubscriptions.length - currentIndex}
+              {currentIndex === 0 && ' (الحالي)'}
+            </Text>
+
+            <Pressable
+              onPress={() => {
+                if (currentIndex > 0) {
+                  setSelectedSubscriptionIds(prev => ({
+                    ...prev,
+                    [student.student_id]: studentSubscriptions[currentIndex - 1].id
+                  }));
+                }
+              }}
+              disabled={currentIndex === 0}
+              className={`p-1 ${currentIndex === 0 ? 'opacity-20' : 'active:opacity-60'}`}
+            >
+              <ChevronLeft size={16} color="#94a3b8" />
+            </Pressable>
+          </View>
+        )}
+
         {/* Student Information Header */}
         <View className="flex-row justify-between items-start mb-4">
           <View className="items-start">
-            {isLocked ? (
-              <StatusBadge status="error" label="يجب الدفع" />
+            {!isPaid ? (
+              activeSub === undefined ? (
+                <StatusBadge status="error" label="غير مسجل (يجب الدفع)" />
+              ) : sessionsRemaining === 0 ? (
+                <StatusBadge status="error" label="مكتمل (لم يدفع)" />
+              ) : (
+                <StatusBadge status="error" label="نشط (لم يدفع)" />
+              )
             ) : (
-              <View className="bg-slate-800/80 px-2.5 py-1 rounded-lg">
-                <Text className="text-slate-300 font-cairoBold text-xs">
-                  باقي: {student.sessions_remaining} حصص
-                </Text>
+              <View className="flex-row items-center gap-1.5 flex-wrap">
+                {sessionsRemaining === 0 ? (
+                  payoutStatus === 'paid' ? (
+                    <StatusBadge status="success" label="مكتمل (تم الصرف)" />
+                  ) : (
+                    <StatusBadge status="warning" label="مكتمل (بانتظار الصرف)" />
+                  )
+                ) : (
+                  <View className="bg-slate-800/80 px-2.5 py-1 rounded-lg">
+                    <Text className="text-slate-300 font-cairoBold text-xs">
+                      باقي: {sessionsRemaining} حصص
+                    </Text>
+                  </View>
+                )}
+                {payoutStatus === 'paid' ? (
+                  <StatusBadge status="success" label="مدفوع (مصفى)" />
+                ) : (
+                  <StatusBadge status="warning" label="مدفوع (معلق)" />
+                )}
               </View>
             )}
           </View>
@@ -479,10 +691,10 @@ export default function AttendanceScreen() {
         </View>
 
         {/* Locked warning banner */}
-        {isLocked && (
-          <View className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 mb-4 items-center">
-            <Text className="text-red-400 font-cairoBold text-xs text-center">
-              لا يوجد اشتراك نشط. يرجى التوجيه لمكتب التسجيل.
+        {!isPaid && (
+          <View className="bg-red-500/5 border border-red-500/15 rounded-xl px-4 py-2.5 mb-4 items-center">
+            <Text className="text-red-400 font-cairoBold text-[11px] text-center">
+              الطالب لم يسدد الاشتراك بعد. يرجى التوجيه للتسجيل والدفع.
             </Text>
           </View>
         )}
@@ -498,13 +710,38 @@ export default function AttendanceScreen() {
               return (
                 <Pressable
                   key={sessionNum}
-                  disabled={isLocked || isMarkingLoading}
-                  onPress={() => confirmUndo(log.id, student.student_id, student.student_name, sessionNum)}
-                  className={`w-9 h-9 rounded-full justify-center items-center border active:scale-95 ${
+                  disabled={isMarkingLoading}
+                  onPress={() => setSelectedLogDetails({
+                    studentId: student.student_id,
+                    studentName: student.student_name,
+                    sessionNumber: sessionNum,
+                    date: log.date,
+                    isPresent: log.is_present,
+                    logId: log.id
+                  })}
+                  className="w-9 h-9 rounded-full justify-center items-center border"
+                  style={({ pressed }) => [
+                    { transform: [{ scale: pressed ? 0.95 : 1 }] },
                     log.is_present
-                      ? 'bg-orange-600 border-orange-500 shadow-lg shadow-orange-600/30'
-                      : 'bg-rose-600 border-rose-500 shadow-lg shadow-rose-600/30'
-                  }`}
+                      ? {
+                          backgroundColor: '#ea580c',
+                          borderColor: '#f97316',
+                          shadowColor: '#ea580c',
+                          shadowOffset: { width: 0, height: 3 },
+                          shadowOpacity: 0.25,
+                          shadowRadius: 4,
+                          elevation: 2,
+                        }
+                      : {
+                          backgroundColor: '#e11d48',
+                          borderColor: '#f43f5e',
+                          shadowColor: '#e11d48',
+                          shadowOffset: { width: 0, height: 3 },
+                          shadowOpacity: 0.25,
+                          shadowRadius: 4,
+                          elevation: 2,
+                        }
+                  ]}
                 >
                   {log.is_present ? (
                     <Check size={14} color="white" strokeWidth={3} />
@@ -529,7 +766,14 @@ export default function AttendanceScreen() {
                       sessionNumber: sessionNum,
                     })
                   }
-                  className="w-9 h-9 rounded-full justify-center items-center border border-dashed border-sky-400/80 bg-sky-950/20 active:scale-95 animate-pulse"
+                  className="w-9 h-9 rounded-full justify-center items-center border border-dashed"
+                  style={({ pressed }) => [
+                    {
+                      borderColor: 'rgba(56, 189, 248, 0.8)',
+                      backgroundColor: 'rgba(8, 47, 73, 0.2)',
+                      transform: [{ scale: pressed ? 0.95 : 1 }]
+                    }
+                  ]}
                 >
                   <Plus size={14} color="#38bdf8" strokeWidth={2.5} />
                   <Text className="absolute -bottom-5 text-[8px] font-cairoBold text-sky-400">
@@ -542,7 +786,8 @@ export default function AttendanceScreen() {
               return (
                 <View
                   key={sessionNum}
-                  className="w-9 h-9 rounded-full justify-center items-center bg-slate-900 border border-slate-800/80 opacity-40"
+                  className="w-9 h-9 rounded-full justify-center items-center bg-slate-900 border"
+                  style={{ borderColor: 'rgba(30, 41, 59, 0.8)', opacity: 0.4 }}
                 >
                   <Lock size={10} color="#64748b" />
                   <Text className="absolute -bottom-5 text-[8px] font-cairo text-slate-600">
@@ -553,7 +798,32 @@ export default function AttendanceScreen() {
             }
           })}
         </View>
+        
         <View style={{ height: 16 }} />
+
+        {sessionsRemaining === 0 && isViewingLatest && (
+          <Pressable
+            disabled={isMarkingLoading}
+            onPress={() =>
+              setActiveMarking({
+                studentId: student.student_id,
+                studentName: student.student_name,
+                sessionNumber: 1,
+              })
+            }
+            className="w-full border border-dashed py-2.5 rounded-xl flex-row justify-center items-center gap-2"
+            style={({ pressed }) => [
+              {
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(8, 47, 73, 0.2)',
+                transform: [{ scale: pressed ? 0.95 : 1 }]
+              }
+            ]}
+          >
+            <Plus size={14} color="#38bdf8" strokeWidth={2.5} />
+            <Text className="text-sky-400 font-cairoBold text-xs">تسجيل حصة في شهر جديد</Text>
+          </Pressable>
+        )}
       </GlassCard>
     );
   };
@@ -614,8 +884,10 @@ export default function AttendanceScreen() {
           <View className="flex-row justify-between items-center mb-4">
             <Pressable
               onPress={() => setSelectedClassId(null)}
-              style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.96 : 1 }] }]}
-              className="p-2 bg-slate-900 border border-slate-800 rounded-xl flex-row gap-1.5 items-center active:opacity-75"
+              style={({ pressed }) => [
+                { transform: [{ scale: pressed ? 0.96 : 1 }], opacity: pressed ? 0.75 : 1 }
+              ]}
+              className="p-2 bg-slate-900 border border-slate-800 rounded-xl flex-row gap-1.5 items-center"
             >
               <Text className="text-slate-300 font-cairoBold text-xs">تغيير الفوج</Text>
               <ChevronRight size={16} color="#94a3b8" />
@@ -697,7 +969,13 @@ export default function AttendanceScreen() {
         {activeMarking && (
           <View className="items-center py-2">
             <Text className="text-slate-400 font-cairo text-sm text-center mb-1">
-              أنت بصدد تسجيل حضور الحصة رقم {activeMarking.sessionNumber}
+              {(() => {
+                const s = roster.find((x) => x.student_id === activeMarking.studentId);
+                const isNew = activeMarking.sessionNumber === 1 && s && s.sessions_remaining === 0;
+                return isNew 
+                  ? "أنت بصدد بدء شهر جديد وتسجيل حضور الحصة الأولى"
+                  : `أنت بصدد تسجيل حضور الحصة رقم ${activeMarking.sessionNumber}`;
+              })()}
             </Text>
             <Text className="text-slate-800 dark:text-slate-100 font-cairoBold text-lg text-center mb-6">
               {activeMarking.studentName}
@@ -713,7 +991,17 @@ export default function AttendanceScreen() {
                   activeMarking.sessionNumber
                 )
               }
-              className="w-full bg-orange-600 active:bg-orange-700 py-3.5 rounded-xl flex-row justify-center items-center gap-2 mb-3 shadow-lg shadow-orange-600/20"
+              className="w-full py-3.5 rounded-xl flex-row justify-center items-center gap-2 mb-3"
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? '#c2410c' : '#ea580c',
+                  shadowColor: '#ea580c',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.2,
+                  shadowRadius: 6,
+                  elevation: 3
+                }
+              ]}
             >
               <Text className="text-white font-cairoBold text-sm">تسجيل حضور الطالب (حاضر)</Text>
               <Check size={16} color="white" strokeWidth={3} />
@@ -729,7 +1017,17 @@ export default function AttendanceScreen() {
                   activeMarking.sessionNumber
                 )
               }
-              className="w-full bg-rose-600 active:bg-rose-700 py-3.5 rounded-xl flex-row justify-center items-center gap-2 mb-4 shadow-lg shadow-rose-600/20"
+              className="w-full py-3.5 rounded-xl flex-row justify-center items-center gap-2 mb-4"
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? '#be123c' : '#e11d48',
+                  shadowColor: '#e11d48',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.2,
+                  shadowRadius: 6,
+                  elevation: 3
+                }
+              ]}
             >
               <Text className="text-white font-cairoBold text-sm">تسجيل غياب الطالب (غائب)</Text>
               <X size={16} color="white" strokeWidth={3} />
@@ -743,9 +1041,82 @@ export default function AttendanceScreen() {
             {/* Cancel Button */}
             <Pressable
               onPress={() => setActiveMarking(null)}
-              className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-800 items-center active:bg-slate-100 dark:active:bg-slate-800"
+              className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-800 items-center"
+              style={({ pressed }) => [
+                pressed ? { backgroundColor: 'rgba(100, 116, 139, 0.12)' } : {}
+              ]}
             >
               <Text className="text-slate-500 dark:text-slate-400 font-cairoBold text-sm">إلغاء</Text>
+            </Pressable>
+          </View>
+        )}
+      </BottomSheet>
+
+      {/* Session Log Details BottomSheet */}
+      <BottomSheet
+        isOpen={selectedLogDetails !== null}
+        onClose={() => setSelectedLogDetails(null)}
+        title="تفاصيل الحصة الدراسية"
+      >
+        {selectedLogDetails && (
+          <View className="items-center py-2">
+            <Text className="text-slate-400 font-cairo text-sm text-center mb-1">
+              تفاصيل حضور الحصة رقم {selectedLogDetails.sessionNumber}
+            </Text>
+            <Text className="text-slate-800 dark:text-slate-100 font-cairoBold text-lg text-center mb-4">
+              {selectedLogDetails.studentName}
+            </Text>
+
+            <View className="w-full bg-slate-900 border border-slate-800 rounded-xl p-4 mb-6 items-end gap-2.5">
+              <View className="flex-row justify-end items-center gap-2">
+                <Text className="text-white font-cairoBold text-sm">
+                  {formatDateArabic(selectedLogDetails.date)}
+                </Text>
+                <Text className="text-slate-400 font-cairo text-xs">تاريخ الحصة:</Text>
+              </View>
+              <View className="flex-row justify-end items-center gap-2">
+                <Text className={`font-cairoBold text-sm ${selectedLogDetails.isPresent ? 'text-orange-500' : 'text-rose-500'}`}>
+                  {selectedLogDetails.isPresent ? 'حاضر (تم خصم حصة)' : 'غائب (تم خصم حصة)'}
+                </Text>
+                <Text className="text-slate-400 font-cairo text-xs">الحالة:</Text>
+              </View>
+            </View>
+
+            {/* UNDO BUTTON */}
+            <Pressable
+              onPress={() => {
+                const logId = selectedLogDetails.logId;
+                const studentId = selectedLogDetails.studentId;
+                const studentName = selectedLogDetails.studentName;
+                const sessionNumber = selectedLogDetails.sessionNumber;
+                setSelectedLogDetails(null);
+                confirmUndo(logId, studentId, studentName, sessionNumber);
+              }}
+              className="w-full py-3.5 rounded-xl flex-row justify-center items-center gap-2 mb-3"
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? '#be123c' : '#e11d48',
+                  shadowColor: '#e11d48',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.2,
+                  shadowRadius: 6,
+                  elevation: 3
+                }
+              ]}
+            >
+              <Text className="text-white font-cairoBold text-sm">التراجع عن تسجيل هذه الحصة (حذف)</Text>
+              <Undo2 size={16} color="white" />
+            </Pressable>
+
+            {/* Close Button */}
+            <Pressable
+              onPress={() => setSelectedLogDetails(null)}
+              className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-800 items-center"
+              style={({ pressed }) => [
+                pressed ? { backgroundColor: 'rgba(100, 116, 139, 0.12)' } : {}
+              ]}
+            >
+              <Text className="text-slate-500 dark:text-slate-400 font-cairoBold text-sm">إغلاق</Text>
             </Pressable>
           </View>
         )}
@@ -754,18 +1125,33 @@ export default function AttendanceScreen() {
       {/* Floating 5-Second Undo Toast */}
       {undoToast?.visible && (
         <View className="absolute bottom-6 left-6 right-6 z-50">
-          <GlassCard intensity="high" className="flex-row items-center justify-between border-orange-500/30 px-5 py-3 shadow-xl">
+          <GlassCard 
+            intensity="high" 
+            className="flex-row items-center justify-between gap-4 border px-4 py-3" 
+            style={{ 
+              borderColor: 'rgba(249, 115, 22, 0.3)', 
+              shadowColor: '#000000', 
+              shadowOffset: { width: 0, height: 10 }, 
+              shadowOpacity: 0.3, 
+              shadowRadius: 20, 
+              elevation: 10 
+            }}
+          >
+            <View className="flex-1 justify-center">
+              <Text className="text-white font-cairo text-xs text-right leading-5">
+                تم تسجيل حضور الطالب {undoToast.studentName} بنجاح
+              </Text>
+            </View>
             <Pressable
               onPress={() => handleUndo(undoToast.logId, roster.find(s => s.student_name === undoToast.studentName)?.student_id || '')}
-              style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.96 : 1 }] }]}
-              className="flex-row gap-1.5 items-center px-3 py-1.5 bg-orange-600 rounded-lg active:opacity-75"
+              style={({ pressed }) => [
+                { transform: [{ scale: pressed ? 0.96 : 1 }], opacity: pressed ? 0.75 : 1 }
+              ]}
+              className="flex-row gap-1.5 items-center px-3 py-1.5 bg-orange-600 rounded-lg flex-shrink-0"
             >
               <Text className="text-white font-cairoBold text-xs">تراجع</Text>
               <Undo2 size={12} color="white" />
             </Pressable>
-            <Text className="text-white font-cairo text-xs text-right">
-              تم تسجيل حضور الطالب {undoToast.studentName} بنجاح
-            </Text>
           </GlassCard>
         </View>
       )}
