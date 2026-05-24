@@ -7,7 +7,7 @@ import {
   RefreshControl,
   ScrollView,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase as supabaseClient } from '../../src/lib/supabase';
 import { useAuthSession } from '../../src/hooks/useAuthSession';
@@ -126,6 +126,13 @@ export default function MyClassesScreen() {
       return data as TimetableSlot[];
     },
   });
+
+  useFocusEffect(
+    React.useCallback(() => {
+      refetchClasses();
+      refetchSlots();
+    }, [refetchClasses, refetchSlots])
+  );
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -247,34 +254,44 @@ export default function MyClassesScreen() {
                 onPress={() => handleClassPress(slot.class_id)}
                 className="active:opacity-90 mb-3"
               >
-                <GlassCard intensity="medium" className="border border-slate-800/80 py-3">
-                  <View className="flex-row justify-between items-center">
-                    <ChevronLeft size={16} color="#94a3b8" />
-                    
-                    {/* Time Bounds & Room */}
-                    <View className="flex-row items-center gap-4">
-                      {slot.room?.name && (
-                        <View className="flex-row items-center gap-1 bg-slate-800/80 px-2.5 py-1 rounded-lg">
-                          <Text className="text-slate-300 font-cairo text-xs">{slot.room.name}</Text>
-                          <MapPin size={12} color="#94a3b8" />
-                        </View>
-                      )}
-                      <View className="flex-row items-center gap-1.5">
-                        <Text className="text-orange-500 font-cairoBold text-xs">
-                          {formatTime(slot.start_time)} - {formatTime(slot.end_time)}
-                        </Text>
-                        <Clock size={12} color="#ea580c" />
-                      </View>
-                    </View>
-
-                    {/* Class Details */}
+                <GlassCard intensity="medium" className="border border-slate-800/80 p-4">
+                  <View className="flex-row-reverse items-center justify-between">
+                    {/* Right side: Class & Subject */}
                     <View className="items-end flex-1 pl-4">
-                      <Text className="text-white font-cairoBold text-sm text-right">
+                      <Text className="text-white font-cairoBold text-sm text-right leading-5" numberOfLines={1}>
                         {slot.class?.name || 'صف غير معروف'}
                       </Text>
-                      <Text className="text-slate-400 font-cairo text-xs text-right mt-0.5">
+                      <Text className="text-slate-400 font-cairo text-xs text-right mt-1" numberOfLines={1}>
                         {slot.class?.subject?.name || 'بدون مادة'}
                       </Text>
+                    </View>
+
+                    {/* Left side: Time & Room Info */}
+                    <View className="items-start border-r border-slate-800/80 pr-4 flex-none min-w-[130px]">
+                      {/* Time */}
+                      <View className="flex-row items-center gap-1.5 mb-1.5">
+                        <Clock size={12} color="#ea580c" />
+                        <Text className="text-orange-500 font-interBold text-[11px]">
+                          {formatTime(slot.start_time)} - {formatTime(slot.end_time)}
+                        </Text>
+                      </View>
+
+                      {/* Room Name */}
+                      {slot.room?.name ? (
+                        <View className="flex-row items-center gap-1.5">
+                          <MapPin size={12} color="#94a3b8" />
+                          <Text className="text-slate-300 font-cairo text-xs leading-4" numberOfLines={1}>
+                            {slot.room.name}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View className="flex-row items-center gap-1.5">
+                          <MapPin size={12} color="#475569" />
+                          <Text className="text-slate-500 font-cairo text-xs leading-4">
+                            غير محددة
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </View>
                 </GlassCard>

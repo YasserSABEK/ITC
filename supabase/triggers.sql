@@ -14,7 +14,7 @@ DECLARE
     v_phone TEXT;
 BEGIN
     -- Extract values from user metadata and app metadata
-    v_role := COALESCE(NEW.raw_app_metadata->>'role', 'student');
+    v_role := COALESCE(NEW.raw_app_meta_data->>'role', 'student');
     v_full_name := COALESCE(NEW.raw_user_meta_data->>'full_name', 'مستخدم جديد');
     
     -- Extract phone. If phone field is empty, parse it from the email prefix (e.g., '0555555555@itc.local')
@@ -42,7 +42,7 @@ DECLARE
     v_full_name TEXT;
     v_phone TEXT;
 BEGIN
-    v_role := COALESCE(NEW.raw_app_metadata->>'role', 'student');
+    v_role := COALESCE(NEW.raw_app_meta_data->>'role', 'student');
     v_full_name := COALESCE(NEW.raw_user_meta_data->>'full_name', 'مستخدم جديد');
     v_phone := COALESCE(NEW.phone, REPLACE(NEW.email, '@itc.local', ''));
 

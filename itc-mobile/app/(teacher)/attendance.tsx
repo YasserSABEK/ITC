@@ -139,6 +139,53 @@ export default function AttendanceScreen() {
     };
   }, []);
 
+  // Realtime subscription to dynamic student roster, subscription, and attendance changes
+  useEffect(() => {
+    if (!selectedClassId) return;
+
+    const channel = supabaseClient
+      .channel(`roster-class-${selectedClassId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'student_subscriptions'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['class_roster', selectedClassId] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'attendance_logs'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['class_roster', selectedClassId] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'student_classes'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['class_roster', selectedClassId] });
+          refetchClasses(); // also refresh class counts!
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabaseClient.removeChannel(channel);
+    };
+  }, [selectedClassId, queryClient]);
+
   // Standardized Arabic Error Exception Parser
   const parseArabicError = (error: any): string => {
     const message = error?.message || '';

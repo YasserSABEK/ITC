@@ -45,7 +45,11 @@
       "expo-asset"
     ],
     "extra": {
-      "supportsRTL": true
+      "supportsRTL": true,
+      "router": {},
+      "eas": {
+        "projectId": "cc64ad1e-5899-4b9e-903d-4ec5411c7f2a"
+      }
     }
   }
 }

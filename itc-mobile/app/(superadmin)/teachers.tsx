@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Keyboard,
   TouchableWithoutFeedback,
+  ScrollView,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase as supabaseClient } from '../../src/lib/supabase';
@@ -21,7 +22,7 @@ import { BottomSheet } from '../../src/components/BottomSheet';
 import { EmptyState } from '../../src/components/EmptyState';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import { ErrorBanner } from '../../src/components/ErrorBanner';
-import { Users, UserPlus, Edit2, Shield, Phone, Lock, User } from 'lucide-react-native';
+import { Users, UserPlus, Edit2, Shield, Phone, Lock, User, Trash2 } from 'lucide-react-native';
 
 interface UserItem {
   id: string;
@@ -30,6 +31,8 @@ interface UserItem {
   role: 'superadmin' | 'secretary' | 'teacher' | 'student';
   is_active: boolean;
   created_at: string;
+  subject_id?: string | null;
+  subject?: { id: string; name: string } | null;
 }
 
 export default function TeachersScreen() {
@@ -45,9 +48,24 @@ export default function TeachersScreen() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [teacherSubjectId, setTeacherSubjectId] = useState('');
   const [formRole, setFormRole] = useState<'teacher' | 'secretary'>('teacher');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deletingUser, setDeletingUser] = useState(false);
+
+  // Fetch available subjects
+  const { data: subjects = [] } = useQuery<any[]>({
+    queryKey: ['subjects_list'],
+    queryFn: async () => {
+      const { data, error } = await supabaseClient
+        .from('subjects')
+        .select('id, name')
+        .order('name', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
 
   // Fetch users query
   const { data: users = [], isLoading, error, refetch } = useQuery<UserItem[]>({
@@ -55,7 +73,7 @@ export default function TeachersScreen() {
     queryFn: async () => {
       const { data, error: fetchError } = await supabaseClient
         .from('users')
-        .select('*')
+        .select('*, subject:subjects(id, name)')
         .in('role', ['teacher', 'secretary'])
         .order('full_name', { ascending: true });
 
@@ -96,6 +114,7 @@ export default function TeachersScreen() {
     setFullName('');
     setPhone('');
     setPin('');
+    setTeacherSubjectId('');
     setFormRole(selectedRole);
     setFormError(null);
     setIsSheetOpen(true);
@@ -107,6 +126,7 @@ export default function TeachersScreen() {
     setFullName(user.full_name);
     setPhone(user.phone);
     setPin(''); // PIN is kept empty unless explicitly changing
+    setTeacherSubjectId(user.subject_id || '');
     setFormRole(user.role as 'teacher' | 'secretary');
     setFormError(null);
     setIsSheetOpen(true);
@@ -125,6 +145,11 @@ export default function TeachersScreen() {
     const normalized = normalizeAlgerianPhone(phone);
     if (!normalized) {
       setFormError('رقم الهاتف غير صحيح. يجب أن يبدأ بـ 0 ويتكون من 10 أرقام (مثال: 0555123456).');
+      return;
+    }
+
+    if (formRole === 'teacher' && !teacherSubjectId) {
+      setFormError('الرجاء اختيار المادة للأستاذ.');
       return;
     }
 
@@ -154,10 +179,19 @@ export default function TeachersScreen() {
         });
 
         if (updateError) throw updateError;
+
+        // Save teacher subject
+        const { error: subjectUpdateError } = await supabaseClient
+          .from('users')
+          .update({ subject_id: formRole === 'teacher' ? teacherSubjectId : null })
+          .eq('id', editingUser.id);
+
+        if (subjectUpdateError) throw subjectUpdateError;
+
         Alert.alert('نجاح', 'تم تعديل بيانات المستخدم بنجاح.');
       } else {
         // Create User Flow
-        const { error: createError } = await supabaseClient.rpc('create_new_user', {
+        const { data: newUserId, error: createError } = await supabaseClient.rpc('create_new_user', {
           p_role: formRole,
           p_full_name: fullName.trim(),
           p_pin: pin,
@@ -165,6 +199,16 @@ export default function TeachersScreen() {
         });
 
         if (createError) throw createError;
+
+        if (formRole === 'teacher' && newUserId) {
+          const { error: subjectUpdateError } = await supabaseClient
+            .from('users')
+            .update({ subject_id: teacherSubjectId })
+            .eq('id', newUserId);
+
+          if (subjectUpdateError) throw subjectUpdateError;
+        }
+
         Alert.alert('نجاح', 'تم إضافة المستخدم الجديد بنجاح.');
       }
 
@@ -180,6 +224,44 @@ export default function TeachersScreen() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Delete User (Teacher or Secretary)
+  const handleDeleteUser = async () => {
+    if (!editingUser) return;
+
+    const roleName = editingUser.role === 'teacher' ? 'الأستاذ' : 'السكرتير';
+
+    Alert.alert(
+      'حذف الحساب',
+      `هل أنت متأكد من حذف حساب ${roleName} "${editingUser.full_name}" نهائياً؟`,
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'نعم، احذف',
+          style: 'destructive',
+          onPress: async () => {
+            setDeletingUser(true);
+            try {
+              const { error } = await supabaseClient.rpc('delete_existing_user', {
+                p_user_id: editingUser.id,
+              });
+
+              if (error) throw error;
+
+              Alert.alert('نجاح', 'تم حذف الحساب بنجاح.');
+              setIsSheetOpen(false);
+              queryClient.invalidateQueries({ queryKey: ['users'] });
+            } catch (err: any) {
+              console.error(err);
+              Alert.alert('خطأ', err.message || 'تعذر حذف الحساب.');
+            } finally {
+              setDeletingUser(false);
+            }
+          },
+        },
+      ]
+    );
   };
 
   const renderItem = ({ item }: { item: UserItem }) => (
@@ -217,6 +299,11 @@ export default function TeachersScreen() {
           <Text className="text-slate-400 font-cairo text-sm text-right">
             {item.phone}
           </Text>
+          {item.role === 'teacher' && item.subject && (
+            <Text className="text-blue-400 font-cairoBold text-xs text-right mt-1">
+              المادة: {item.subject.name}
+            </Text>
+          )}
         </View>
       </View>
     </GlassCard>
@@ -406,6 +493,41 @@ export default function TeachersScreen() {
               </View>
             </View>
 
+            {/* Subject Selector (only for Teacher) */}
+            {formRole === 'teacher' && (
+              <View className="mb-4 items-end">
+                <Text className="text-slate-400 font-cairo text-right text-xs mb-1.5">المادة التي يدرسها</Text>
+                <View className="w-full border border-slate-700/60 rounded-xl bg-slate-950 overflow-hidden">
+                  <ScrollView style={{ maxHeight: 120 }} nestedScrollEnabled>
+                    {subjects.map((sub) => (
+                      <Pressable
+                        key={sub.id}
+                        onPress={() => {
+                          setTeacherSubjectId(sub.id);
+                          setFormError(null);
+                        }}
+                        className={`p-3 border-b border-slate-900 items-end flex-row justify-between ${
+                          teacherSubjectId === sub.id ? 'bg-blue-950/30' : ''
+                        }`}
+                      >
+                        {teacherSubjectId === sub.id && (
+                          <View className="w-2 h-2 rounded-full bg-blue-500 mr-2" />
+                        )}
+                        <Text className="text-white font-cairo text-xs text-right flex-1">
+                          {sub.name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {subjects.length === 0 && (
+                      <View className="p-4 items-center w-full">
+                        <Text className="text-slate-500 font-cairo text-xs">لا توجد مواد متوفرة</Text>
+                      </View>
+                    )}
+                  </ScrollView>
+                </View>
+              </View>
+            )}
+
             {/* PIN Code Input */}
             <View className="mb-6">
               <Text className="text-slate-400 font-cairo text-right text-xs mb-1.5">
@@ -430,6 +552,22 @@ export default function TeachersScreen() {
                 <Lock size={16} color="#64748b" className="ml-2" />
               </View>
             </View>
+
+            {/* Delete Account (only when editing) */}
+            {editingUser && (
+              <Pressable
+                onPress={handleDeleteUser}
+                disabled={deletingUser || submitting}
+                className="w-full mb-6 py-3 px-4 bg-rose-600/10 border border-rose-500/30 rounded-xl flex-row justify-between items-center active:opacity-75"
+              >
+                {deletingUser ? (
+                  <ActivityIndicator size="small" color="#f43f5e" />
+                ) : (
+                  <Trash2 size={18} color="#f43f5e" />
+                )}
+                <Text className="text-rose-400 font-cairoBold text-sm">حذف الحساب نهائياً</Text>
+              </Pressable>
+            )}
 
             {/* Actions */}
             <View className="flex-row gap-3 w-full">

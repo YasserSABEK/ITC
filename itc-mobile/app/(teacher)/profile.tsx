@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
 import {
   View,
   Text,
@@ -77,7 +78,7 @@ export default function ProfileScreen() {
     queryFn: async () => {
       const { data, error } = await supabaseClient
         .from('teacher_payouts')
-        .select('*, class:classes(name, subject:subjects(name)), student:users(full_name)')
+        .select('*, class:classes(name, subject:subjects(name)), student:users!teacher_payouts_student_id_fkey(full_name)')
         .eq('teacher_id', teacherId)
         .order('created_at', { ascending: false });
 
@@ -85,6 +86,15 @@ export default function ProfileScreen() {
       return data as PayoutItem[];
     },
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (teacherId) {
+        refetchSummary();
+        refetchPayouts();
+      }
+    }, [teacherId, refetchSummary, refetchPayouts])
+  );
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -100,11 +110,15 @@ export default function ProfileScreen() {
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('ar-DZ', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+    const algeriaTime = new Date(date.getTime() + 1 * 60 * 60 * 1000);
+    const day = algeriaTime.getUTCDate();
+    const year = algeriaTime.getUTCFullYear();
+    const monthsArabic = [
+      'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
+      'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    const month = monthsArabic[algeriaTime.getUTCMonth()];
+    return `${day} ${month} ${year}`;
   };
 
   const renderPayoutItem = ({ item }: { item: PayoutItem }) => (
