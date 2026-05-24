@@ -53,7 +53,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   4. Login screen renders the custom orange visual PIN keypad.
 **Plans**: 2 plans
 - [x] 09-01: Integrate dark-slate Tailwind theme, Cairo RTL, and reusable glassmorphic components.
-- [ ] 09-02: Implement visual PIN Login keypad component with phone-to-email auth mapping.
+- [x] 09-02: Implement visual PIN Login keypad component with phone-to-email auth mapping.
 
 ### Phase 10: Admin Web Workspace & Payouts
 **Goal**: Set up the full administrative database CRUD and payment management on the web.
@@ -77,8 +77,8 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   3. Expired subscriptions highlight in red and provide a 1-click Quick Renew button.
   4. Secretary can generate a WhatsApp share link receipt.
 **Plans**: 2 plans
-- [ ] 11-01: Student directory, inline registration modal, and quick renew button.
-- [ ] 11-02: Cash payment entry, running ledger view, and WhatsApp receipt generator.
+- [x] 11-01: Student directory, inline registration modal, and quick renew button.
+- [x] 11-02: Cash payment entry, running ledger view, and WhatsApp receipt generator.
 
 ### Phase 12: Teacher Roster & Attendance Undo
 **Goal**: Sync the mobile teacher tools to the web app for teachers using iPads or laptops.
@@ -110,7 +110,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | Phase 8: PWA Config & iOS Support | 1/1 | Complete | 2026-05-24 |
-| Phase 9: Design System, RTL & Keypad Sync | 1/2 | Active | — |
+| Phase 9: Design System, RTL & Keypad Sync | 2/2 | Complete | 2026-05-24 |
 | Phase 10: Admin Web Workspace & Payouts | 0/2 | Pending | — |
 | Phase 11: Secretary Cashier & Quick-Renew | 0/2 | Pending | — |
 | Phase 12: Teacher Roster & Attendance Undo | 0/2 | Pending | — |
