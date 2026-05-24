@@ -40,7 +40,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   2. `sw.js` registers and caches static assets locally.
   3. iOS Apple meta tags in `layout.tsx` allow "Add to Home Screen" to open as a standalone app.
 **Plans**: 1 plan
-- [ ] 08-01: Build Next.js PWA manifest, service worker caching, and configure iOS Safari metadata.
+- [x] 08-01: Build Next.js PWA manifest, service worker caching, and configure iOS Safari metadata.
 
 ### Phase 9: Design System, RTL & Keypad Sync
 **Goal**: Bring the premium, dark-slate visual identity and custom authentication flow of the mobile app to `itc-web`.
@@ -64,8 +64,8 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   2. Admin can create classes and allocate them to rooms/slots in a weekly timetable view.
   3. Admin can view pending teacher payouts and mark them as Paid with the Yellow Highlighter toggle.
 **Plans**: 2 plans
-- [ ] 10-01: Admin user & class management — create teacher accounts, subjects, and build rooms/timetable grid.
-- [ ] 10-02: Admin payout workspace — yellow highlighter payout settlement ledger.
+- [x] 10-01: Admin user & class management — create teacher accounts, subjects, and build rooms/timetable grid.
+- [x] 10-02: Admin payout workspace — yellow highlighter payout settlement ledger.
 
 ### Phase 11: Secretary Cashier & Quick-Renew
 **Goal**: Sync the front-desk inflow cashier tools.
@@ -89,8 +89,8 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   2. Roster displays students with color-coded warning/expired badges (Green > 1, Yellow = 1, Red = 0 sessions).
   3. Tapping present/absent logs attendance, and an Undo toast allows reversion within 5 seconds.
 **Plans**: 2 plans
-- [ ] 12-01: Teacher schedule list and interactive student roster with session warning status badges.
-- [ ] 12-02: Attendance click log action with 5-second dynamic Undo Toast trigger.
+- [x] 12-01: Teacher schedule list and interactive student roster with session warning status badges.
+- [x] 12-02: Attendance click log action with 5-second dynamic Undo Toast trigger.
 
 ### Phase 13: Real-Time Sync & Verification
 **Goal**: Bind both apps together with live Supabase Realtime updates and run final end-to-end sandbox validation.
@@ -101,7 +101,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
   2. Registering a payment on the web instantly turns the student badge to green on the teacher's mobile roster view.
   3. Sandbox fire-drill verifies all database rollbacks and payout calculations work flawlessly across both apps.
 **Plans**: 1 plan
-- [ ] 13-01: Real-time Supabase channels implementation and end-to-end sandbox fire drill validation.
+- [x] 13-01: Real-time Supabase channels implementation and end-to-end sandbox fire drill validation.
 
 ---
 
