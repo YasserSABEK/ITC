@@ -70,22 +70,32 @@ export default function LoginPage() {
       }
 
       const user = data.user;
-      const role = user?.user_metadata?.role || 'student'; // Fallback to student role
+      if (!user) {
+        throw new Error('فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.');
+      }
+
+      // Query real role from public.users table
+      const { data: dbUser, error: dbError } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (dbError || !dbUser) {
+        throw new Error('لم يتم العثور على حساب نشط أو صلاحيات مطابقة.');
+      }
+
+      const role = dbUser.role;
 
       // Route based on role
-      switch (role) {
-        case 'admin':
-          router.push('/admin');
-          break;
-        case 'secretary':
-          router.push('/secretary');
-          break;
-        case 'teacher':
-          router.push('/teacher');
-          break;
-        default:
-          router.push('/student');
-          break;
+      if (role === 'superadmin' || role === 'admin') {
+        router.push('/admin');
+      } else if (role === 'secretary') {
+        router.push('/secretary');
+      } else if (role === 'teacher') {
+        router.push('/teacher');
+      } else {
+        router.push('/student');
       }
     } catch (err: any) {
       setError(err.message || 'حدث خطأ أثناء الاتصال بالخادم.');

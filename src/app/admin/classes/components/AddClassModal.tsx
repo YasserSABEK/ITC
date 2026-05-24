@@ -4,11 +4,7 @@ import { useState } from 'react'
 import { createClass } from '@/app/actions/classes'
 import { Plus, X, Loader2, BookOpen } from 'lucide-react'
 
-type Teacher = { id: string, full_name: string }
-type Room = { id: string, name: string }
-type Subject = { id: string, name: string }
-
-export default function AddClassModal({ teachers, rooms, subjects }: { teachers: Teacher[], rooms: Room[], subjects: Subject[] }) {
+export default function AddClassModal({ teachers, rooms, subjects }: { teachers: any[], rooms: any[], subjects: any[] }) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')

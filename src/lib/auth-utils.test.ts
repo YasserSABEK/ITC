@@ -4,8 +4,8 @@ import { normalizePhoneToEmail, isValidAlgerianPhone } from './auth-utils';
 describe('Auth Utilities', () => {
   describe('normalizePhoneToEmail', () => {
     test('correctly maps phone number to dummy email', () => {
-      expect(normalizePhoneToEmail('0555123456')).toBe('0555123456@itc.school');
-      expect(normalizePhoneToEmail(' 0777123456 ')).toBe('0777123456@itc.school');
+      expect(normalizePhoneToEmail('0555123456')).toBe('0555123456@itc.local');
+      expect(normalizePhoneToEmail(' 0777123456 ')).toBe('0777123456@itc.local');
     });
   });
 

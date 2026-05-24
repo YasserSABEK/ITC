@@ -4,11 +4,7 @@ import { useState } from 'react'
 import { updateClass, deleteClass } from '@/app/actions/classes'
 import { Edit2, X, Loader2, BookOpen, Trash2, Plus } from 'lucide-react'
 
-type Teacher = { id: string, full_name: string }
-type Room = { id: string, name: string }
-type Subject = { id: string, name: string }
-
-export default function EditClassModal({ cls, teachers, rooms, subjects }: { cls: any, teachers: Teacher[], rooms: Room[], subjects: Subject[] }) {
+export default function EditClassModal({ cls, teachers, rooms, subjects }: { cls: any, teachers: any[], rooms: any[], subjects: any[] }) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)

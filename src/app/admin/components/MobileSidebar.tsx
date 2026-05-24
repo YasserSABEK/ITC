@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
   Menu, X, School, LayoutDashboard, UserCheck, 
-  Users, Layers, Banknote, Calendar, LogOut 
+  Users, Layers, Highlighter, Calendar, LogOut, Banknote
 } from "lucide-react";
 import { logoutAction } from "../../actions/auth";
 
@@ -31,6 +31,7 @@ export default function MobileSidebar() {
     { href: "/admin/students", icon: Users, label: "الطلاب" },
     { href: "/admin/classes", icon: Layers, label: "الأفواج" },
     { href: "/admin/payments", icon: Banknote, label: "المدفوعات" },
+    { href: "/admin/teacher-payouts", icon: Highlighter, label: "مستحقات الأساتذة" },
     { href: "/admin/timetable", icon: Calendar, label: "البرنامج" },
   ];
 

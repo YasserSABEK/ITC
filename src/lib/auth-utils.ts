@@ -4,7 +4,7 @@
  */
 export function normalizePhoneToEmail(phone: string): string {
   const cleaned = phone.replace(/\s+/g, '').trim();
-  return `${cleaned}@itc.school`;
+  return `${cleaned}@itc.local`;
 }
 
 /**

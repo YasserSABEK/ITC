@@ -1,4 +1,4 @@
-import { School, Users, FileText, Calendar, LogOut, LayoutDashboard, UserCheck, Banknote, Layers } from "lucide-react";
+import { School, Users, FileText, Calendar, LogOut, LayoutDashboard, UserCheck, Banknote, Layers, Highlighter } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "../actions/auth";
 import MobileSidebar from "./components/MobileSidebar";
@@ -43,6 +43,10 @@ export default function AdminLayout({
           <Link href="/admin/payments" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted hover:bg-gray-50 hover:text-foreground font-medium transition-all">
             <Banknote size={20} />
             <span>المدفوعات</span>
+          </Link>
+          <Link href="/admin/teacher-payouts" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted hover:bg-gray-50 hover:text-foreground font-medium transition-all">
+            <Highlighter size={20} />
+            <span>مستحقات الأساتذة</span>
           </Link>
           <Link href="/admin/timetable" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted hover:bg-gray-50 hover:text-foreground font-medium transition-all">
             <Calendar size={20} />
