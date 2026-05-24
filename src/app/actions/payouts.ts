@@ -10,7 +10,7 @@ export async function fetchPendingPayouts() {
   const { data, error } = await supabase
     .from('teacher_payouts')
     .select('*, users!teacher_id(full_name), student!student_id(full_name), classes!class_id(level_group)')
-    .eq('is_paid_by_mother', false)
+    .eq('status', 'pending')
     .order('created_at', { ascending: false })
 
   if (error) throw new Error(error.message)
@@ -24,7 +24,7 @@ export async function highlightPayoutPaid(payoutId: string) {
   const { error } = await supabase
     .from('teacher_payouts')
     .update({ 
-      is_paid_by_mother: true,
+      status: 'paid',
       paid_at: new Date().toISOString()
     })
     .eq('id', payoutId)
