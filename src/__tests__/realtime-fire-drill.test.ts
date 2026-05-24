@@ -1,7 +1,11 @@
+// @vitest-environment node
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
+import ws from 'ws';
+
+global.WebSocket = ws;
 
 let SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 let SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -39,12 +43,14 @@ describe('E2E Realtime Invalidation Fire-Drill Test', () => {
 
     // Client A acts as the subscribing teacher app (uses anon key)
     clientA = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false }
+      auth: { persistSession: false },
+      realtime: { websocket: ws }
     });
 
     // Client B acts as the writing secretary/server (uses service role for admin bypass)
     clientB = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE || SUPABASE_ANON_KEY, {
-      auth: { persistSession: false }
+      auth: { persistSession: false },
+      realtime: { websocket: ws }
     });
   });
 
