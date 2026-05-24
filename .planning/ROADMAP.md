@@ -22,7 +22,7 @@ Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready fo
 ### Milestone 2.0 (Web Sync & PWA - Active)
 - [x] **Phase 8: PWA Config & iOS Support** — Configure Web App Manifest, Service Worker caching, and iOS home-screen meta tags in Next.js. (completed 2026-05-24)
 - [ ] **Phase 9: Design System, RTL & Keypad Sync** — Sync dark-mode theme, HSL color tokens, Cairo font, and build the visual PIN Login keypad.
-- [ ] **Phase 10: Admin Web Workspace & Payouts** — Secure teacher creation actions, class timetable builders, and Yellow Highlighter payouts.
+- [x] **Phase 10: Admin Web Workspace & Payouts** — Secure teacher creation actions, class timetable builders, and Yellow Highlighter payouts. (completed 2026-05-24)
 - [ ] **Phase 11: Secretary Cashier & Quick-Renew** — Student directories, cash payments, daily ledgers, WhatsApp receipts, and 1-click Quick Renew.
 - [ ] **Phase 12: Teacher Roster & Attendance Undo** — Responsive weekly schedule, Cairo roster with Warn/Expired status badges, present/absent logs, and 5s Undo Toast.
 - [ ] **Phase 13: Real-Time Sync & Verification** — Implement client-side Supabase Realtime channel subscriptions and run E2E fire drill validation.
