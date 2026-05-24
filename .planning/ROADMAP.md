@@ -123,9 +123,9 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
   3. EAS Build produces a signed APK installable on Android devices.
   4. APK distributed to 3+ test users (admin, teacher, student) for UAT.
 **Plans**: 3 plans
-- [ ] 07-01: Polish — loading skeletons, empty states, error handling, edge case fixes across all portals.
-- [ ] 07-02: EAS Build configuration, APK generation, and test distribution.
-- [ ] 07-03: Business Integration Tests — mock and DB integration tests for attendance -> decrement -> payout chain.
+- [x] 07-01: Polish — loading skeletons, empty states, error handling, edge case fixes across all portals.
+- [x] 07-02: EAS Build configuration, APK generation, and test distribution.
+- [x] 07-03: Business Integration Tests — mock and DB integration tests for attendance -> decrement -> payout chain.
 
 ---
 
@@ -139,8 +139,8 @@ Production-ready React Native (Expo) mobile app replacing ITC's physical ledgers
 | 4. Secretary Portal | 3/3 | Complete | 2026-05-23 |
 | 5. Teacher Portal | 2/2 | Complete | 2026-05-23 |
 | 6. Student Portal | 1/1 | Complete | 2026-05-24 |
-| 7. Polish, Testing & Distribution | 0/3 | In progress | - |
+| 7. Polish, Testing & Distribution | 3/3 | Complete | 2026-05-24 |
 
 ---
 *Roadmap defined: 2026-05-23*
-*Last updated: 2026-05-24 — Phase 6 completed, planning Phase 7*
+*Last updated: 2026-05-24 — Phase 7 completed, Milestone 1.0 fully complete!*
