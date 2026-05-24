@@ -1,5 +1,17 @@
 # ITC School Management Mobile App
 
+## Current Milestone: v2.0 Web Sync & PWA Deployment
+
+**Goal:** Upgrade the existing Next.js web application (`itc-web`) to be 100% PWA-ready for iOS, syncing the exact features, styling, visual PIN authentication keypad, and offline capabilities built in the mobile application.
+
+**Target Features:**
+1. **PWA Configuration:** Service Worker registration (`sw.js`), native manifest (`manifest.ts`), touch icons, and iOS Safari stand-alone viewport setup.
+2. **Design & Token Alignment:** Integrate the mobile app's dark-slate futuristic visual layout, cairo typography, glass cards, and status colors into `itc-web`.
+3. **Admin Web Portal CRUD & Payouts:** Complete Teacher Onboarding (bypass auto-login), Class Workspace with weekly schedule matrix, and Payout Yellow Highlighter settlement screen.
+4. **Secretary Web Portal:** Dynamic Student Search, Cash Inflow Ledger, WhatsApp receipts, and 1-click Quick Renew for expired subscriptions.
+5. **Teacher Web Portal:** Responsive schedule, Cairo student roster with Warn/Expired badges, and 1-click Undo Attendance trigger with trigger rollback.
+6. **Real-time Database Sync:** Enable live Supabase Realtime channels to auto-update student badges and payouts on the fly across both web and mobile.
+
 ## What This Is
 
 A premium, production-ready mobile application built with **Expo (React Native)** and **Supabase** to digitize the daily operations of ITC — a private language school in Algeria. The app replaces physical ledgers, attendance sheets, and timetable boards with role-based mobile portals for **Admin**, **Secretary**, **Teachers**, and **Students/Parents**.

@@ -1,88 +1,49 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: completed
-stopped_at: Milestone 1.0 complete
-last_updated: "2026-05-24T15:26:00.000Z"
-last_activity: 2026-05-24 — Completed all Phase 7 Polish, Testing & Distribution plans. Milestone 1.0 is fully complete!
+milestone: v2.0
+milestone_name: Milestone 2.0 (Web Sync & PWA Deployment)
+status: planning
+stopped_at: Milestone 2.0 initialized
+last_updated: "2026-05-24T16:42:00.000Z"
+last_activity: 2026-05-24 — Milestone v2.0 started: Web Sync & PWA Deployment.
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-23)
+See: .planning/PROJECT.md (updated 2026-05-24)
 
-**Core value:** Replace physical ledgers and attendance sheets with a mobile-first interface for tracking attendance, payments, and teacher payouts.
-**Current focus:** Phase 7: Polish, Testing & Distribution (Complete)
+**Core value:** Upgrade `itc-web` to be 100% PWA-ready for iOS, syncing the exact features, styling, visual PIN keypad, and offline capabilities built in the mobile application.
+**Current focus:** Defining requirements and phase roadmap for Milestone 2.0.
 
 ## Current Position
 
-Phase: 7 of 7 (Polish, Testing & Distribution)
-Plan: 3 of 3 in current phase
-Status: Completed
-Last activity: 2026-05-24 — Completed all Phase 7 Polish, Testing & Distribution plans. Milestone 1.0 is fully complete!
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-05-24 — Milestone v2.0 started
 
-Progress: [██████████] 100% (7/7 phases complete)
-
-## Performance Metrics
-
-**Velocity:**
-- Total plans completed: 18
-- Average duration: 15 min
-- Total execution time: 4.5 hours
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 1. Database Schema & Triggers | 3/3 | Complete | 15m |
-| 2. Expo Shell, Design System & Auth | 3/3 | Complete | 15m |
-| 3. Admin Portal (CRUD) | 4/4 | Complete | 15m |
-| 4. Secretary Portal | 3/3 | Complete | 15m |
-| 5. Teacher Portal | 2/2 | Complete | 15m |
-| 6. Student Portal | 1/1 | Complete | 15m |
-| 7. Polish, Testing & Distribution | 3/3 | Complete | 15m |
-
-**Recent Trend:**
-- Last 5 plans: Plan 04-01, Plan 04-02, Plan 05-01, Plan 05-02
-- Trend: Stable
+Progress: [          ] 0% (0/0 phases complete)
 
 ## Accumulated Context
 
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
-
-- [CTO Audit]: Restructured from 6 → 7 phases. Admin CRUD moved to Phase 3 (before Secretary/Teacher).
-- [CTO Audit]: Added `subjects`, `student_classes`, `payments` tables to schema requirements.
-- [CTO Audit]: Pinned Expo SDK 52, NativeWind v4, Expo Router v3, TanStack Query v5, Zustand.
-- [Cofounder Review]: Deferred visual-only component library (GlassCard, StatusBadge, ProgressRing, SearchBar, LoadingSkeleton) to portal phases.
-- [Cofounder Review]: Configured Native RTL inside `app.json` properties to prevent LTR-to-RTL JS flash.
-- [Cofounder Review]: Replaced custom tab bar with Expo Router's built-in `<Tabs>` layouts.
-- [Cofounder Review]: Added custom PIN keypad visual specifications (Algerian normalization, scale-down Pressable click states, WhatsApp reset link).
-- [Cofounder Review]: Added Global Error Boundary, NetInfo Connection Warning Banner, and centralized `useLogout()` hook.
+All core business logic (8-session decrement/increment, auto teacher payouts generation on 8th session, attendance undo triggers, role-based security boundaries) mapped from mobile app are preserved.
 
 ### Pending Todos
 
-None yet.
+- Define requirements for Milestone 2.0.
+- Create phased execution roadmap.
 
 ### Blockers/Concerns
 
-None. Supabase credentials are successfully set up in `.env.local` and tested.
-
-## Session Continuity
-
-Last session: 2026-05-24T15:04:26.333Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-polish-testing-distribution/07-CONTEXT.md
-
-
+None.
