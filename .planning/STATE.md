@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: milestone_2
-status: Completed
-last_updated: "2026-05-24T17:32:00.000Z"
+milestone: v1.0
+milestone_name: milestone
+status: completed
+last_updated: "2026-05-24T16:35:55.756Z"
 last_activity: 2026-05-24 — Milestone 2.0 Web Sync & PWA fully completed, including Secretary cashiers, Teacher RPC secure attendances, and E2E Realtime Fire-Drill tests
 progress:
   total_phases: 6
