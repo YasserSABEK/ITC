@@ -79,9 +79,9 @@ export default function TeacherAttendancePage() {
     // Filter classes strictly by teacher_id from auth session
     const { data, error } = await supabase
       .from('classes')
-      .select('id, subject, level_group')
+      .select('id, name')
       .eq('teacher_id', tId)
-      .order('subject')
+      .order('name')
 
     if (error) {
       console.error("Error loading teacher classes:", error.message)
@@ -99,7 +99,9 @@ export default function TeacherAttendancePage() {
           .eq('class_id', cls.id)
         
         classesWithCounts.push({
-          ...cls,
+          id: cls.id,
+          subject: cls.name || '',
+          level_group: '',
           student_count: count || 0
         })
       }
@@ -347,7 +349,9 @@ export default function TeacherAttendancePage() {
                   </div>
                   <div className="flex flex-col">
                     <span className="font-bold text-foreground">{cls.subject}</span>
-                    <span className="text-xs text-muted font-semibold mt-0.5">{cls.level_group} • {cls.student_count} طالب مسجل</span>
+                    <span className="text-xs text-muted font-semibold mt-0.5">
+                      {cls.level_group ? `${cls.level_group} • ` : ''}{cls.student_count} طالب مسجل
+                    </span>
                   </div>
                 </div>
                 <ChevronLeft size={20} className="text-muted" />
@@ -372,7 +376,7 @@ export default function TeacherAttendancePage() {
         </button>
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-foreground">
-            {selectedClass.subject} - {selectedClass.level_group}
+            {selectedClass.subject}{selectedClass.level_group ? ` - ${selectedClass.level_group}` : ''}
           </h1>
           <p className="text-xs text-muted font-medium mt-0.5 flex items-center gap-1">
             <Clock size={12} className="text-success" />

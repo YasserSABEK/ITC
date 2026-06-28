@@ -65,7 +65,7 @@ export default async function AdminStudentsPage() {
                   </div>
                   <div className="flex flex-col">
                     <span className="font-bold text-foreground">{student.full_name}</span>
-                    <span className="text-xs text-muted" dir="ltr">{student.phone_username}</span>
+                    <span className="text-xs text-muted" dir="ltr">{student.phone}</span>
                   </div>
                 </div>
                 

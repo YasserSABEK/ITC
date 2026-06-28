@@ -50,7 +50,11 @@ export async function loginAction(prevState: any, formData: FormData) {
 }
 
 export async function logoutAction() {
+  const { createClient } = await import('@/utils/supabase/server');
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+
   const cookieStore = await cookies();
   cookieStore.delete('itc_session');
-  redirect('/');
+  redirect('/login');
 }

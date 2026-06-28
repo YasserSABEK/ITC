@@ -35,8 +35,8 @@ export async function fetchDailyInflow() {
   const today = new Date().toISOString().split('T')[0] // 'YYYY-MM-DD'
 
   const { data, error } = await supabase
-    .from('student_subscriptions')
-    .select('*, users!student_id(full_name), classes!class_id(level_group)')
+    .from('payments')
+    .select('*, users!student_id(full_name), classes!class_id(name)')
     .gte('created_at', `${today}T00:00:00.000Z`)
     .order('created_at', { ascending: false })
 
@@ -49,37 +49,38 @@ export async function fetchRecentSubscriptions() {
   const today = new Date().toISOString().split('T')[0]
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
 
-  // Recent Subscriptions (Today)
-  const { data: todaySubs } = await supabase
-    .from('student_subscriptions')
-    .select('id, amount_paid, created_at, student_id, class_id, sessions_remaining, status')
+  // Recent Payments (Today)
+  const { data: todayPayments } = await supabase
+    .from('payments')
+    .select('id, amount, created_at, student_id, class_id, subscription_id')
     .gte('created_at', `${today}T00:00:00.000Z`)
     .order('created_at', { ascending: false })
 
   const enriched = []
-  if (todaySubs) {
-    for (const sub of todaySubs) {
-      const { data: student } = await supabase.from('users').select('full_name').eq('id', sub.student_id).single()
-      const { data: cls } = await supabase.from('classes').select('level_group, subject').eq('id', sub.class_id).single()
+  if (todayPayments) {
+    for (const payment of todayPayments) {
+      const { data: student } = await supabase.from('users').select('full_name').eq('id', payment.student_id).single()
+      const { data: cls } = await supabase.from('classes').select('name').eq('id', payment.class_id).single()
+      const { data: sub } = await supabase.from('student_subscriptions').select('sessions_remaining, status').eq('id', payment.subscription_id).single()
       enriched.push({
-        id: sub.id,
-        amount_paid: sub.amount_paid,
-        created_at: sub.created_at,
-        sessions_remaining: sub.sessions_remaining,
-        status: sub.status,
+        id: payment.id,
+        amount_paid: payment.amount,
+        created_at: payment.created_at,
+        sessions_remaining: sub?.sessions_remaining || 0,
+        status: sub?.status || 'active',
         student_name: student?.full_name || 'مجهول',
-        class_name: cls ? `${cls.subject} - ${cls.level_group}` : 'غير محدد'
+        class_name: cls ? cls.name : 'غير محدد'
       })
     }
   }
 
-  // Monthly total
-  const { data: monthSubs } = await supabase
-    .from('student_subscriptions')
-    .select('amount_paid')
+  // Monthly total from payments
+  const { data: monthPayments } = await supabase
+    .from('payments')
+    .select('amount')
     .gte('created_at', monthStart)
   
-  const monthlyTotal = monthSubs?.reduce((sum, s) => sum + Number(s.amount_paid), 0) || 0
+  const monthlyTotal = monthPayments?.reduce((sum, p) => sum + Number(p.amount), 0) || 0
   const dailyTotal = enriched.reduce((sum, s) => sum + Number(s.amount_paid), 0)
 
   return { subscriptions: enriched, dailyTotal, monthlyTotal }
@@ -89,7 +90,7 @@ export async function searchStudents(query: string) {
   const supabase = await createClient()
   const { data } = await supabase
     .from('users')
-    .select('id, full_name, phone_username')
+    .select('id, full_name, phone')
     .eq('role', 'student')
     .ilike('full_name', `%${query}%`)
     .limit(5)
@@ -101,18 +102,14 @@ export async function fetchActiveClasses() {
   const { data } = await supabase
     .from('classes')
     .select(`
-      id, subject, level_group, day_of_week, start_time, end_time,
+      id, name,
       users:teacher_id ( full_name )
     `)
     .order('created_at', { ascending: false })
   
   return (data || []).map((c: any) => ({
     id: c.id,
-    subject: c.subject,
-    level_group: c.level_group,
-    day_of_week: c.day_of_week,
-    start_time: c.start_time,
-    end_time: c.end_time,
+    name: c.name,
     teacher_name: c.users?.full_name || 'مجهول'
   }))
 }
@@ -129,16 +126,12 @@ export async function fetchPreviousClasses(studentId: string) {
   const classIds = [...new Set(previousSubs.map(s => s.class_id))]
   const { data: classesData } = await supabase
     .from('classes')
-    .select(`id, subject, level_group, day_of_week, start_time, end_time, users:teacher_id(full_name)`)
+    .select(`id, name, users:teacher_id(full_name)`)
     .in('id', classIds)
 
   return (classesData || []).map((c: any) => ({
     id: c.id,
-    subject: c.subject,
-    level_group: c.level_group,
-    day_of_week: c.day_of_week,
-    start_time: c.start_time,
-    end_time: c.end_time,
+    name: c.name,
     teacher_name: c.users?.full_name || 'مجهول'
   }))
 }

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { createStudent } from '@/app/actions/students'
 import { Plus, X, Loader2, UserPlus, BookOpen } from 'lucide-react'
 
-type ClassInfo = { id: string; level_group: string; subject: string; teacher_name: string; }
+type ClassInfo = { id: string; name: string; teacher_name: string; }
 
 export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[] }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -32,7 +32,7 @@ export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[
         <Plus size={20} />
         تسجيل طالب جديد
       </button>
-
+ 
       {isOpen && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200" dir="rtl">
@@ -67,7 +67,7 @@ export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[
                   className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                 />
               </div>
-
+ 
               <div className="space-y-1">
                 <label className="text-sm font-semibold text-foreground">رقم هاتف الولي (للدخول)</label>
                 <input 
@@ -79,7 +79,7 @@ export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[
                   className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-right"
                 />
               </div>
-
+ 
               <div className="space-y-1 flex flex-col">
                 <label className="text-sm font-semibold text-foreground">الرقم السري</label>
                 <input 
@@ -91,7 +91,7 @@ export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[
                 />
                 <span className="text-xs text-muted mt-1">الرقم الافتراضي 123456</span>
               </div>
-
+ 
               {classes && classes.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-gray-100">
                   <label className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -105,9 +105,9 @@ export default function AddStudentModal({ classes = [] }: { classes?: ClassInfo[
                   >
                     <option value="" disabled>-- اختر فوجاً --</option>
                     {classes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.subject} - {c.level_group} (أستاذ: {c.teacher_name})
-                      </option>
+                       <option key={c.id} value={c.id}>
+                        {c.name} (أستاذ: {c.teacher_name})
+                       </option>
                     ))}
                   </select>
                 </div>

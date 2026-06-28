@@ -53,9 +53,13 @@ export default function TeacherTimetablePage() {
           roomId: slot.room_id
         }));
 
+        const nameParts = cls.name?.split(' - ') || []
+        const levelGroupFromClass = nameParts.length > 1 ? nameParts.slice(1).join(' - ') : ''
+
         return {
           ...cls,
           subject: cls.subjects?.name || 'غير محدد',
+          level_group: levelGroupFromClass,
           room_id: firstSlot.room_id || null,
           day_of_week: firstSlot.day_of_week !== undefined ? firstSlot.day_of_week : null,
           start_time: firstSlot.start_time || null,

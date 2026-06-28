@@ -6,8 +6,8 @@ import { createStudent } from '@/app/actions/students'
 import { fetchRecentSubscriptions, searchStudents, fetchActiveClasses, fetchPreviousClasses, createStudentSubscription } from '@/app/actions/payments'
 import { useSearchParams } from 'next/navigation'
 
-type Student = { id: string; full_name: string; phone_username: string }
-type ClassInfo = { id: string; level_group: string; subject: string; teacher_name: string; day_of_week?: number; start_time?: string; end_time?: string; }
+type Student = { id: string; full_name: string; phone: string }
+type ClassInfo = { id: string; name: string; teacher_name: string; day_of_week?: number; start_time?: string; end_time?: string; }
 type Subscription = {
   id: string;
   amount_paid: number;
@@ -111,7 +111,7 @@ export default function PaymentsPortal() {
 
   async function handleContinueWithCreatedStudent() {
     if (createdCredentials) {
-      const matched = students.find(s => s.phone_username === createdCredentials.phone)
+      const matched = students.find(s => s.phone === createdCredentials.phone)
       if (matched) {
         await selectStudent(matched, allClasses)
       } else if (students.length > 0) {
@@ -219,7 +219,7 @@ export default function PaymentsPortal() {
   }
 
   const filteredStudents = students.filter(s => 
-    s.full_name?.includes(studentSearch) || s.phone_username?.includes(studentSearch)
+    s.full_name?.includes(studentSearch) || s.phone?.includes(studentSearch)
   )
 
   const filteredSubs = subscriptions.filter(s =>
@@ -483,7 +483,7 @@ export default function PaymentsPortal() {
                                 </div>
                                 <div className="flex flex-col">
                                   <span className="font-bold text-foreground text-sm">{s.full_name}</span>
-                                  <span className="text-xs text-muted" dir="ltr">{s.phone_username}</span>
+                                  <span className="text-xs text-muted" dir="ltr">{s.phone}</span>
                                 </div>
                               </div>
                             </button>
@@ -534,7 +534,7 @@ export default function PaymentsPortal() {
                                   <div className="flex items-start gap-3">
                                     <BookOpen size={20} className={selectedClass?.id === cls.id ? 'text-success mt-0.5' : 'text-success/50 mt-0.5'} />
                                     <div className="flex flex-col">
-                                      <span className="font-bold text-sm text-foreground">{cls.subject} - {cls.level_group}</span>
+                                      <span className="font-bold text-sm text-foreground">{cls.name}</span>
                                       <span className="text-xs text-muted font-medium mt-0.5">أستاذ: {cls.teacher_name}</span>
                                     </div>
                                   </div>
@@ -560,7 +560,7 @@ export default function PaymentsPortal() {
                             <div className="flex items-start gap-3">
                               <BookOpen size={20} className={selectedClass?.id === cls.id ? 'text-success mt-0.5' : 'text-gray-400 mt-0.5'} />
                               <div className="flex flex-col">
-                                <span className="font-bold text-sm text-foreground">{cls.subject} - {cls.level_group}</span>
+                                <span className="font-bold text-sm text-foreground">{cls.name}</span>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span className="text-xs text-muted font-medium">أستاذ: {cls.teacher_name}</span>
                                   {cls.day_of_week !== undefined && (

@@ -30,7 +30,7 @@ export default function AdminTeacherPayoutsPage() {
     
     const { data } = await supabase
       .from('teacher_payouts')
-      .select('id, cycle_completed_date, status, teacher_id, student_id, class_id')
+      .select('id, created_at, status, teacher_id, student_id, class_id')
       .order('created_at', { ascending: false })
 
     if (!data) { setLoading(false); return }
@@ -39,14 +39,14 @@ export default function AdminTeacherPayoutsPage() {
     for (const p of data) {
       const { data: teacher } = await supabase.from('users').select('full_name').eq('id', p.teacher_id).single()
       const { data: student } = await supabase.from('users').select('full_name').eq('id', p.student_id).single()
-      const { data: cls } = await supabase.from('classes').select('subject, level_group').eq('id', p.class_id).single()
+      const { data: cls } = await supabase.from('classes').select('name').eq('id', p.class_id).single()
 
       enriched.push({
         id: p.id,
         teacher_name: teacher?.full_name || 'غير محدد',
         student_name: student?.full_name || 'مجهول',
-        class_name: cls ? `${cls.subject} - ${cls.level_group}` : 'غير محدد',
-        cycle_completed_date: p.cycle_completed_date,
+        class_name: cls?.name || 'غير محدد',
+        cycle_completed_date: p.created_at,
         status: p.status
       })
     }

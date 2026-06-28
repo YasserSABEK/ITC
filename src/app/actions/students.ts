@@ -35,7 +35,6 @@ export async function createStudent(formData: FormData) {
       .insert([{
         student_id: newUserId,
         class_id: classId,
-        amount_paid: 0,
         sessions_remaining: 0, // Unpaid/0 sessions so it flags for renewal but adds them to roster
         status: 'active'
       }])
@@ -55,7 +54,7 @@ export async function fetchStudents() {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('users')
-    .select('id, full_name, phone_username, created_at')
+    .select('id, full_name, phone, created_at')
     .eq('role', 'student')
     .order('created_at', { ascending: false })
 
@@ -69,7 +68,7 @@ export async function fetchStudentsDirectory() {
   // Fetch all students
   const { data: students, error: studentError } = await supabase
     .from('users')
-    .select('id, full_name, phone_username, created_at')
+    .select('id, full_name, phone, created_at')
     .eq('role', 'student')
     .order('created_at', { ascending: false })
 
@@ -86,8 +85,7 @@ export async function fetchStudentsDirectory() {
       class_id,
       classes (
         id,
-        subject,
-        level_group,
+        name,
         users:teacher_id ( full_name )
       )
     `)
@@ -107,7 +105,7 @@ export async function fetchStudentsDirectory() {
         id: sub.id,
         sessions_remaining: sub.sessions_remaining,
         status: sub.status,
-        class_name: clsObj ? `${clsObj.subject} - ${clsObj.level_group}` : 'غير محدد',
+        class_name: clsObj ? clsObj.name : 'غير محدد',
         teacher_name: clsObj?.users?.full_name || 'مجهول'
       })
     }
@@ -117,7 +115,7 @@ export async function fetchStudentsDirectory() {
   const directory = (students || []).map(student => ({
     id: student.id,
     fullName: student.full_name,
-    phone: student.phone_username,
+    phone: student.phone,
     createdAt: student.created_at,
     subscriptions: subMap[student.id] || []
   }))

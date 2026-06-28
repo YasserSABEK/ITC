@@ -9,7 +9,7 @@ export async function fetchPendingPayouts() {
 
   const { data, error } = await supabase
     .from('teacher_payouts')
-    .select('*, users!teacher_id(full_name), student!student_id(full_name), classes!class_id(level_group)')
+    .select('*, users!teacher_id(full_name), student!student_id(full_name), classes!class_id(name)')
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
 

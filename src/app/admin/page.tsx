@@ -45,7 +45,7 @@ export default function AdminDashboardPage() {
     const { count: pendingCount } = await supabase
       .from('teacher_payouts')
       .select('*', { count: 'exact', head: true })
-      .eq('is_paid_by_mother', false)
+      .eq('status', 'pending')
 
     // Total students
     const { count: studentCount } = await supabase
@@ -53,13 +53,13 @@ export default function AdminDashboardPage() {
       .select('*', { count: 'exact', head: true })
       .eq('role', 'student')
 
-    // Today's inflow
-    const { data: todaySubs } = await supabase
-      .from('student_subscriptions')
-      .select('amount_paid')
+    // Today's inflow from payments table
+    const { data: todayPayments } = await supabase
+      .from('payments')
+      .select('amount')
       .gte('created_at', `${today}T00:00:00.000Z`)
 
-    const todayInflow = todaySubs?.reduce((sum, s) => sum + Number(s.amount_paid), 0) || 0
+    const todayInflow = todayPayments?.reduce((sum, p) => sum + Number(p.amount), 0) || 0
 
     setStats({
       todayAttendance: todayCount || 0,
@@ -71,7 +71,7 @@ export default function AdminDashboardPage() {
     // Recent attendance logs
     const { data: logs } = await supabase
       .from('attendance_logs')
-      .select('id, date, status, created_at, student_id, class_id')
+      .select('id, date, is_present, created_at, student_id, class_id')
       .order('created_at', { ascending: false })
       .limit(20)
 
@@ -79,13 +79,13 @@ export default function AdminDashboardPage() {
     if (logs) {
       for (const log of logs) {
         const { data: student } = await supabase.from('users').select('full_name').eq('id', log.student_id).single()
-        const { data: cls } = await supabase.from('classes').select('subject, level_group').eq('id', log.class_id).single()
+        const { data: cls } = await supabase.from('classes').select('name').eq('id', log.class_id).single()
         enriched.push({
           id: log.id,
           date: log.date,
-          status: log.status,
+          status: log.is_present ? 'present' : 'absent',
           student_name: student?.full_name || 'مجهول',
-          class_name: cls ? `${cls.subject} - ${cls.level_group}` : 'غير محدد',
+          class_name: cls ? cls.name : 'غير محدد',
           time: new Date(log.created_at).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' })
         })
       }
